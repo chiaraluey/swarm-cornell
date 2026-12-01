@@ -120,7 +120,7 @@ export default {
     k.windows({ x: BX, z: BZ, w: BW, d: BD, face: 'back', rows: 2, cols: 6, ww: 0.45, wh: 1.1, gapY: 1.9, y0: 0.9 });
     k.windows({ x: BX, z: BZ, w: BW, d: BD, face: 'right', rows: 2, cols: 3, ww: 0.45, wh: 1.1, gapY: 1.9, y0: 0.9 });
     k.windows({ x: BX, z: BZ, w: BW, d: BD, face: 'left', rows: 2, cols: 3, ww: 0.45, wh: 1.1, gapY: 1.9, y0: 0.9 });
-    for (const [cx, cz] of [[-6, -6.2], [1, -6.2], [-7.5, -1.1]]) k.box(0.5, 1.2, 0.5, stone, { x: cx, y: 6.4, z: cz });
+    for (const [cx, cz, cy, ch] of [[-6, -6.2, BH, 2.0], [1, -6.2, BH, 2.0], [-7.5, -2.3, WH, 3.0]]) k.box(0.5, ch, 0.5, stone, { x: cx, y: cy, z: cz });
     // Entrance pavilion with Romanesque arch and steps.
     const EZ = BZ - BD / 2 - 0.6;
     k.box(3.2, 5.6, 1.2, stone, { x: BX, z: EZ });
