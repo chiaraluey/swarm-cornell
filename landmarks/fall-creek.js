@@ -4,10 +4,11 @@ export default {
   build(k) {
     const { C, THREE } = k;
     k.hideGround();
-    const SHALE = 0x8a847c, SHALE_D = 0x76716b, SILT = 0xa8a091;
-    const TOP = 7, BOT = -3, E = 12;
+    const start = k.group.children.length;
+    const SHALE = 0x87847e, SHALE_D = 0x706e6a, SILT = 0xa6a196;
+    const TOP = 6, BOT = -3, E = 12;
     const zc = (x) => 0.8 * Math.sin(x * 0.22 + 0.3);
-    const hwAt = (y) => 2.4 + 4.2 * Math.pow((y - BOT) / (TOP - BOT), 1.5);
+    const hwAt = (y) => 2.8 + 4.2 * Math.pow((y - BOT) / (TOP - BOT), 1.5);
     const noise = (x, i) => 0.3 * Math.sin(x * 0.9 + i * 1.7) + 0.18 * Math.sin(x * 2.3 + i * 0.6);
 
     // Layered shale walls: each stratum is one extruded slab with a ragged gorge edge.
@@ -43,18 +44,20 @@ export default {
     const rim = (x, side) => edge(x, layers[layers.length - 1], side);
 
     // Creek bed, upper pool, waterfall and lower creek.
-    const FX = -4.5, UP = 0.4;
-    k.box(2 * E - 0.1, 0.35, 7, C.granite, { y: BOT });
-    k.box(E + FX, UP - BOT, 8, SHALE_D, { x: (-E + FX) / 2, y: BOT });
-    for (let j = 0; j < 3; j++) k.box(0.5, 0.25, 5.5 - j * 0.6, SILT, { x: FX - 0.1 + j * 0.15, y: UP - 0.9 - j * 1.0, z: zc(FX) });
-    k.water(E + FX - 0.05, 7, { x: (-E + FX) / 2, y: UP - 0.2 });
-    k.water(E - FX - 0.05, 7, { x: (E + FX) / 2, y: BOT + 0.3, color: C.waterDeep });
+    const FX = 4.6, UP = -0.5;
+    k.box(2 * E - 0.1, 0.35, 8, C.granite, { y: BOT });
+    for (const L of layers) if (L.y < UP) {
+      k.box(E + FX, Math.min(L.h, UP - L.y), 9, L.hard ? SILT : strata[L.i % strata.length], { x: (-E + FX) / 2, y: L.y });
+    }
+    for (let j = 0; j < 2; j++) k.box(0.45, 0.22, 4.8 - j * 0.8, SILT, { x: FX + 0.1 + j * 0.3, y: UP - 1.0 - j * 0.9, z: zc(FX) });
+    k.water(E + FX - 0.05, 8, { x: (-E + FX) / 2 - 0.02, y: UP + 0.06 });
+    k.water(E - FX - 0.05, 8, { x: (E + FX) / 2, y: BOT + 0.3, color: C.waterDeep });
     const fallMat = k.mat(C.foam, { transparent: true, opacity: 0.85 });
-    const fall = new THREE.Mesh(new THREE.BoxGeometry(0.25, UP - BOT, 3.4), fallMat);
+    const fall = new THREE.Mesh(new THREE.BoxGeometry(0.25, UP - BOT, 4), fallMat);
     k.place(fall, { x: FX + 0.15, y: BOT + (UP - BOT) / 2 + 0.05, z: zc(FX) });
     const streaks = [];
     for (let j = 0; j < 7; j++) {
-      const m = k.box(0.12, 0.7, 0.18, C.white, { x: FX + 0.3, y: 0, z: zc(FX) - 1.4 + j * 0.47, shadow: false });
+      const m = k.box(0.12, 0.7, 0.18, C.white, { x: FX + 0.3, y: 0, z: zc(FX) - 1.6 + j * 0.53, shadow: false });
       streaks.push(m);
     }
     const pool = k.cyl(1.9, 2.1, 0.12, C.foam, { x: FX + 1.6, y: BOT + 0.55, z: zc(FX), seg: 12 });
@@ -70,7 +73,7 @@ export default {
     // Boulders.
     for (const [bx, bz, r] of [[1, -1.4, 0.45], [4.5, 1.2, 0.55], [7.5, -0.6, 0.4], [-8, 1.6, 0.4], [10, 1.6, 0.5], [-1.5, 1.7, 0.35]]) {
       const b = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), k.mat(C.stone));
-      k.place(b, { x: bx, y: BOT + 0.45, z: zc(bx) + bz, rx: bx, ry: bz });
+      k.place(b, { x: bx, y: (bx < FX ? UP : BOT) + 0.3, z: zc(bx) + bz, rx: bx, ry: bz });
     }
 
     // Suspension bridge across the top.
@@ -168,5 +171,11 @@ export default {
       const Lr = layers[Math.min(li, layers.length - 2)];
       k.tree(hx, edge(hx, Lr, side) + side * 0.25, { y: Lr.y + Lr.h, s: 0.4, color: C.treeDark, kind: 'pine' });
     }
+
+    // Run the gorge front to back so the default camera looks up the creek to the falls.
+    const pivot = new THREE.Group();
+    pivot.rotation.y = -Math.PI / 2;
+    for (const m of k.group.children.slice(start)) pivot.add(m);
+    k.group.add(pivot);
   },
 };
