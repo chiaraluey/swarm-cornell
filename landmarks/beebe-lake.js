@@ -2,8 +2,8 @@
 // slides across a shale ledge and drops into the gorge beside the old Hydraulic Lab.
 // The 1997 footbridge crosses just below the falls; Sackett stone bridge spans the inlet.
 const XS = [-11.5, -10, -8.5, -6.5, -4.5, -2.5, -1, 0, 1.5, 3, 5, 7, 9, 11.5];
-const NZ = [-1.0, -1.6, -3.0, -3.6, -3.8, -3.4, -2.6, -2.3, -2.2, -2.2, -2.4, -2.6, -2.4, -2.3];
-const SZ = [0.9, 1.4, 2.6, 3.2, 3.4, 3.0, 2.4, 2.2, 2.0, 2.0, 1.8, 2.0, 2.3, 2.3];
+const NZ = [-1.0, -1.6, -3.0, -3.6, -3.8, -3.4, -2.6, -2.3, -2.2, -2.5, -2.9, -2.6, -2.4, -2.3];
+const SZ = [0.9, 1.4, 2.6, 3.2, 3.4, 3.0, 2.4, 2.2, 2.0, 2.4, 2.6, 2.1, 2.3, 2.3];
 const at = (arr, x) => {
   for (let i = 1; i < XS.length; i++) if (x <= XS[i]) {
     const f = (x - XS[i - 1]) / (XS[i] - XS[i - 1]);
@@ -96,7 +96,7 @@ export default {
     });
 
     // --- Old Hydraulic Laboratory, built of stone into the south wall below the dam ---
-    const lab = { x: 2.1, z: 1.85, w: 1.5, d: 1.2 };
+    const lab = { x: 3.7, z: 2.0, w: 1.5, d: 1.3 };
     k.box(lab.w, 2.95, lab.d, C.limestone, { x: lab.x, y: -2.6, z: lab.z });
     k.box(lab.w + 0.1, 0.12, lab.d + 0.1, C.granite, { x: lab.x, y: 0.35, z: lab.z });
     k.box(0.5, 0.65, 0.04, C.window, { x: lab.x, y: -2.45, z: lab.z - lab.d / 2 - 0.02, shadow: false });
@@ -105,7 +105,7 @@ export default {
     k.windows({ x: lab.x, y: -2.6, z: lab.z, w: lab.w, d: lab.d, face: 'right', rows: 3, cols: 2, ww: 0.18, wh: 0.3, gapY: 0.6, y0: 0.9 });
 
     // --- Fall Creek in the gorge, with rocks ---
-    k.water(8.6, 4.4, { x: 7.1, y: -2.75, z: -0.15, color: C.waterDeep });
+    k.water(8.6, 5.4, { x: 7.1, y: -2.5, z: -0.15, color: C.waterDeep });
     k.box(1.2, 0.03, 2.4, foamMat, { x: L1 + 0.7, y: -2.44, z: -0.5, shadow: false });
     for (let i = 0; i < 14; i++) {
       const x = 3.6 + rnd() * 7.6, side = i % 2 ? at(NZ, x) + 0.35 : at(SZ, x) - 0.35;
@@ -114,7 +114,7 @@ export default {
     }
 
     // --- Triphammer footbridge (1997): a slim steel span just below the falls ---
-    const BX = 3.6, BZ0 = -3.9, BZ1 = 3.7;
+    const BX = 1.95, BZ0 = -3.9, BZ1 = 3.7;
     k.box(0.95, 0.12, BZ1 - BZ0, C.concrete, { x: BX, y: 0.12, z: (BZ0 + BZ1) / 2 });
     for (const dx of [-0.32, 0.32]) k.box(0.1, 0.3, BZ1 - BZ0 - 0.4, C.slate, { x: BX + dx, y: -0.18, z: (BZ0 + BZ1) / 2 });
     for (const z of [BZ0 + 0.3, BZ1 - 0.3]) k.box(1.1, 0.24, 0.9, C.concrete, { x: BX, y: 0, z });
@@ -212,6 +212,7 @@ export default {
       for (const tr of trails) for (let i = 0; i < tr.length - 1; i++) if (segDist([x, z], tr[i], tr[i + 1]) < r + 0.3) return false;
       if (Math.abs(x - BX) < 1.6 && Math.abs(z) < 5) return false;
       if (Math.abs(x - 0.3) < 1.2 && z > 2 && z < 4) return false;
+      if (x > 2.6 && x < 5 && z > 1 && z < 3.6) return false;
       return true;
     };
     const leaves = [C.tree, C.treeDark, C.tree, C.treeAutumn, C.treeGold, C.grassDark];
@@ -224,5 +225,11 @@ export default {
       k.tree(x, z, { s, kind: pine ? 'pine' : undefined, color: pine ? C.treeDark : leaves[Math.floor(rnd() * leaves.length)] });
       n++;
     }
+
+    // Turn the plot so the gorge runs toward the viewer and the falls face the camera.
+    const turn = new THREE.Group();
+    turn.rotation.y = -Math.PI / 2;
+    [...k.group.children].forEach((c) => turn.add(c));
+    k.group.add(turn);
   },
 };
