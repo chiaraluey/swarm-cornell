@@ -5,6 +5,7 @@ export default {
   credit: 'built by agent 12',
   build(k) {
     const { C, THREE } = k;
+    const scoopColorsIn = [C.white, 0xe8b4b0, 0x8a5a44, 0xf0dca0];
     const TAN = 0xc8ab86, BUFF = 0xcdb592, METAL = 0xb9bcbc, SKIN = 0xe2bf9f;
 
     // ---- ground: plaza, Tower Road, sidewalk ----
@@ -16,7 +17,9 @@ export default {
 
     // ---- 2013 addition ----
     const ax = -3.2, aw = 12, az = -6.6, ad = 7.2;            // footprint x -9.2..2.8, z -10.2..-3
-    k.box(aw, 9, ad, TAN, { x: ax, z: az });
+    const GLASS = k.mat(C.glass, { transparent: true, opacity: 0.5, roughness: 0.3 });
+    k.box(aw, 5.4, 4.8, TAN, { x: ax, z: -7.8 });                             // ground floor, set back
+    k.box(aw, 3.6, ad, TAN, { x: ax, y: 5.4, z: az });                        // upper floors
     k.box(aw + 0.2, 0.25, ad + 0.2, C.white, { x: ax, y: 9, z: az });        // parapet cap
     k.box(7, 1.8, 4, METAL, { x: ax + 1.5, y: 9.25, z: az - 0.8 });            // metal penthouse
     for (let i = 0; i < 6; i++) k.box(0.06, 1.6, 4.05, 0xa9adae, { x: ax - 1.6 + i * 1.25, y: 9.3, z: az - 0.8, shadow: false });
@@ -26,14 +29,20 @@ export default {
     k.windows({ x: ax, z: az, w: aw, d: ad, face: 'left', rows: 1, cols: 3, ww: 0.95, wh: 1.7, y0: 6.3, color: 0x52606b });
     // Dairy Bar storefront: double-height glass wall with white frame
     const gz = -2.75;
-    k.box(aw - 0.4, 5.4, 0.5, C.glass, { x: ax, z: gz });
+    k.box(aw - 0.4, 5.4, 0.5, GLASS, { x: ax, z: gz, shadow: false });
     k.box(aw - 0.2, 0.45, 0.7, C.white, { x: ax, y: 5.4, z: gz });           // frame band
     k.box(aw - 0.2, 0.12, 0.6, C.white, { x: ax, y: 2.7, z: gz, shadow: false });
     for (let i = 0; i <= 8; i++) k.box(0.1, 5.4, 0.6, C.white, { x: ax - 5.8 + i * 1.45, z: gz, shadow: false });
     // glass on the left end, ground floor
-    k.box(0.5, 5.4, ad - 0.6, C.glass, { x: ax - aw / 2 - 0.05, z: az });
-    // glimpses inside: counter and dipping cases
-    k.box(4.2, 1.1, 0.4, C.cream, { x: ax + 2.3, z: gz - 0.4 });
+    k.box(0.5, 5.4, ad - 0.6, GLASS, { x: ax - aw / 2 - 0.05, z: az, shadow: false });
+    // inside the Dairy Bar: counter, dipping cases, staff, a line of customers
+    k.box(aw - 0.4, 0.08, 2.4, 0xe9e2d4, { x: ax, z: -4.2, shadow: false });
+    k.box(aw - 0.4, 5.3, 0.06, C.cream, { x: ax, z: -5.45, shadow: false });
+    for (let i = 0; i < 4; i++) k.box(1.3, 0.8, 0.05, C.slate, { x: ax - 1.5 + i * 1.6, y: 2.6, z: -5.4, shadow: false });
+    k.box(7, 1.0, 0.6, C.white, { x: ax + 1.2, z: -4.5 });
+    k.box(5, 0.35, 0.55, C.glass, { x: ax + 1.0, y: 1.0, z: -4.5, shadow: false });
+    for (let i = 0; i < 6; i++) k.box(0.6, 0.06, 0.4, scoopColorsIn[i % 4], { x: ax - 1.1 + i * 0.85, y: 1.0, z: -4.5, shadow: false });
+    for (let i = 0; i < 5; i++) k.cyl(0.2, 0.2, 0.08, C.cream, { x: ax - 3 + i * 2, y: 4.6, z: -4.0, seg: 8, shadow: false });
     // glass stair tower on the left corner
     const st = k.box(1.8, 10.4, 2.2, C.glass, { x: -8.4, z: -2.3 });
     for (let i = 1; i < 9; i++) k.box(1.86, 0.08, 2.26, C.white, { x: -8.4, y: i * 1.2, z: -2.3, shadow: false });
@@ -117,6 +126,10 @@ export default {
     person(3.7, 2.3, 0x5e6f86, { cone: 0, ry: -2.2 });
     person(-1.2, 3.0, 0xc98b4e, { cone: 2, ry: 1.2 });
     person(6.4, -1.6, 0x8c8aa8, { ry: -0.4 });
+    for (const x of [ax - 0.6, ax + 1.2, ax + 3.0]) person(x, -5.05, C.white, { pants: C.white });
+    person(ax + 0.2, -3.8, C.cornellRed, { ry: Math.PI });
+    person(ax + 0.9, -3.5, 0x6f8fa6, { ry: Math.PI });
+    person(ax + 1.6, -3.3, 0xd9c27a, { ry: Math.PI });
     const walker = person(0, 7.4, 0x6f8fa6, { cone: 3, ry: Math.PI / 2 });
 
     // ---- big ice cream cone sign ----
@@ -187,8 +200,21 @@ export default {
     cow(-9.0, 3.6, 0.4, 0);
     cow(-6.6, 5.0, 2.8, 1.7);
 
+    // a Cornell Dairy milk tanker parked on Tower Road
+    const mx = 5.5, mz = 10.1;
+    k.box(4.6, 0.3, 1.1, C.granite, { x: mx + 0.3, y: 0.3, z: mz });
+    k.cyl(0.55, 0.55, 3.2, METAL, { x: mx + 1.6, y: 1.15, z: mz, rz: Math.PI / 2, seg: 14 });
+    k.box(1.1, 1.3, 1.1, C.white, { x: mx + 2.15, y: 0.4, z: mz });
+    k.box(0.06, 0.5, 0.9, C.window, { x: mx + 2.7, y: 1.05, z: mz, shadow: false });
+    k.box(0.05, 0.25, 1.12, C.cornellRed, { x: mx + 1.7, y: 0.8, z: mz, shadow: false });
+    for (const wx of [-1.4, -0.6, 2.2]) for (const s of [-1, 1])
+      k.cyl(0.25, 0.25, 0.2, C.black, { x: mx + wx, y: 0.25, z: mz + s * 0.55 - (s < 0 ? 0 : 0.2), rx: Math.PI / 2, seg: 10, shadow: false });
+
+    // hedge along the back
+    k.box(20, 0.6, 0.6, C.treeDark, { x: 0.6, z: -10.9 });
+
     // ---- trees ----
-    for (const [x, z, s] of [[-10.6, 0.3, 0.8], [-3.3, 10.9, 0.0], [8.6, 4.6, 0.85], [11, -2.6, 0.75], [-10.8, 7.6, 0.0]]) if (s) k.tree(x, z, { s });
+    for (const [x, z, s] of [[-10.2, 0.3, 0.8], [-3.3, 10.9, 0.0], [8.6, 4.6, 0.85], [10.4, -2.6, 0.75], [-10.8, 7.6, 0.0]]) if (s) k.tree(x, z, { s });
     k.tree(-10.4, -1.6, { s: 0.7, color: C.treeDark });
 
     // ---- gentle animation ----
