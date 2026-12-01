@@ -1,9 +1,9 @@
 // Beebe Lake & Triphammer Falls: Fall Creek leaves the lake over the stepped Beebe dam,
 // slides across a shale ledge and drops into the gorge beside the old Hydraulic Lab.
 // The 1997 footbridge crosses just below the falls; Sackett stone bridge spans the inlet.
-const XS = [-11.5, -10, -8.5, -6.5, -4.5, -2.5, -1, 0, 1.5, 3, 5, 7, 9, 11.5];
-const NZ = [-1.0, -1.6, -3.0, -3.6, -3.8, -3.4, -2.6, -2.3, -2.2, -2.5, -2.9, -2.6, -2.4, -2.3];
-const SZ = [0.9, 1.4, 2.6, 3.2, 3.4, 3.0, 2.4, 2.2, 2.0, 2.4, 2.6, 2.1, 2.3, 2.3];
+const XS = [-11.5, -10, -8.5, -6.5, -4.5, -2.5, -1, 0, 1.5, 2.7, 3.3, 5, 7, 9, 11.5];
+const NZ = [-1.0, -1.6, -3.0, -3.6, -3.8, -3.4, -2.6, -2.3, -2.2, -2.3, -3.3, -3.8, -3.0, -2.5, -2.3];
+const SZ = [0.9, 1.4, 2.6, 3.2, 3.4, 3.0, 2.4, 2.2, 2.0, 2.1, 2.5, 2.6, 2.1, 2.3, 2.3];
 const at = (arr, x) => {
   for (let i = 1; i < XS.length; i++) if (x <= XS[i]) {
     const f = (x - XS[i - 1]) / (XS[i] - XS[i - 1]);
@@ -53,8 +53,9 @@ export default {
     // layered shale strata on the gorge walls
     for (let i = 7; i < XS.length - 1; i++) {
       for (const [y, c] of [[-2.15, SHALE2], [-1.55, C.sandstone], [-0.95, SHALE2], [-0.4, C.stone]]) {
-        strip([XS[i], NZ[i] + 0.05], [XS[i + 1], NZ[i + 1] + 0.05], 0.14, 0.1, c, y, { ext: 0.08 });
-        strip([XS[i], SZ[i] - 0.05], [XS[i + 1], SZ[i + 1] - 0.05], 0.14, 0.1, c, y, { ext: 0.08 });
+        const ext = i < XS.length - 2 ? 0.08 : -0.1;
+        strip([XS[i], NZ[i] + 0.05], [XS[i + 1], NZ[i + 1] + 0.05], 0.14, 0.1, c, y, { ext });
+        strip([XS[i], SZ[i] - 0.05], [XS[i + 1], SZ[i + 1] - 0.05], 0.14, 0.1, c, y, { ext });
       }
     }
 
@@ -81,7 +82,7 @@ export default {
     k.box(L1 - L0, 0.03, 2.6, sheetMat, { x: (L0 + L1) / 2, y: -1.5, z: -0.45, shadow: false });
     for (const [x, z, s] of [[2.2, 1.1, 0.5], [1.7, -2.0, 0.4], [2.5, 0.95, 0.35], [2.0, -1.75, 0.3]])
       k.box(s, s * 0.5, s * 0.8, SHALE, { x, y: -1.5, z, ry: x + z });
-    const fall1 = k.box(0.08, 1.12, 1.5, foamMat, { x: L1 + 0.05, y: -2.6, z: -0.8, shadow: false });
+    const fall1 = k.box(0.08, 1.12, 1.7, foamMat, { x: L1 + 0.05, y: -2.6, z: -0.9, shadow: false });
     const fall2 = k.box(0.08, 1.12, 0.45, foamMat, { x: L1 + 0.05, y: -2.6, z: 0.45, shadow: false });
     // spray droplets sliding down the fall, and mist at its foot
     const drops = [];
@@ -105,13 +106,30 @@ export default {
     k.windows({ x: lab.x, y: -2.6, z: lab.z, w: lab.w, d: lab.d, face: 'right', rows: 3, cols: 2, ww: 0.18, wh: 0.3, gapY: 0.6, y0: 0.9 });
 
     // --- Fall Creek in the gorge, with rocks ---
-    k.water(8.6, 5.4, { x: 7.1, y: -2.5, z: -0.15, color: C.waterDeep });
+    k.water(8.6, 6.4, { x: 7.1, y: -2.5, z: -0.6, color: C.waterDeep });
     k.box(1.2, 0.03, 2.4, foamMat, { x: L1 + 0.7, y: -2.44, z: -0.5, shadow: false });
     for (let i = 0; i < 14; i++) {
       const x = 3.6 + rnd() * 7.6, side = i % 2 ? at(NZ, x) + 0.35 : at(SZ, x) - 0.35;
       const s = 0.25 + rnd() * 0.3;
       k.box(s, s * 0.6, s * 0.8, i % 3 ? C.stone : SHALE, { x, y: -2.6, z: side + (rnd() - 0.5) * 0.5, ry: rnd() * 3 });
     }
+
+    // foam flecks drifting downstream, and a few ducks on the lake
+    const flecks = [];
+    for (let i = 0; i < 7; i++) flecks.push(k.box(0.22, 0.02, 0.1, C.foam, { y: -2.35, shadow: false }));
+    const ducks = [[-3.2, -1.2], [-3.5, -0.8], [-2.9, -0.7], [-8.2, 1.9]].map(([x, z], i) => {
+      const d = k.sub({ x, z, y: -0.6, ry: i });
+      k.box(0.16, 0.08, 0.09, i === 3 ? C.white : C.wood, { parent: d });
+      k.sphere(0.04, i % 2 ? C.treeDark : C.wood, { x: 0.07, y: 0.12, parent: d, seg: 6 });
+      return d;
+    });
+    k.tick((t) => {
+      flecks.forEach((f, i) => {
+        const u = (t * 0.06 + i / 7) % 1, x = 3.4 + u * 7.8;
+        f.position.set(x, -2.35, -0.6 + Math.sin(i * 2.3 + u * 6) * 1.2);
+      });
+      ducks.forEach((d, i) => { d.position.x += Math.sin(t * 0.5 + i) * 0.002; d.position.y = -0.6 + Math.sin(t * 1.1) * 0.025; });
+    });
 
     // --- Triphammer footbridge (1997): a slim steel span just below the falls ---
     const BX = 1.95, BZ0 = -3.9, BZ1 = 3.7;
@@ -151,7 +169,8 @@ export default {
       [[BX, BZ1], [BX + 0.8, 5.8], [BX + 2.8, 6.4], [6.8, 3.6], [11.5, 3.4]],
       [[BX + 2.8, 6.4], [BX + 3.4, 9], [BX + 2.6, 11.5]],
     ];
-    for (const tr of trails) for (let i = 0; i < tr.length - 1; i++) strip(tr[i], tr[i + 1], 0.5, 0.03, C.path, 0, { ext: 0.4, shadow: false });
+    const inside = ([x, z]) => [Math.max(-11.1, Math.min(11.1, x)), Math.max(-11.1, Math.min(11.1, z))];
+    for (const tr of trails) for (let i = 0; i < tr.length - 1; i++) strip(inside(tr[i]), inside(tr[i + 1]), 0.5, 0.03, C.path, 0, { ext: 0.4, shadow: false });
 
     // --- Benches, lamp posts and people ---
     const bench = (x, z, ry) => {
