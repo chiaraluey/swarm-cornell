@@ -114,9 +114,9 @@ export default {
     const buttress = (x, z, sg) => {
       k.box(0.46, 2.0, 0.75, BRICK, { x, z: z + sg * 0.37 });
       k.box(0.54, 0.45, 0.82, STONE, { x, z: z + sg * 0.37 });
-      k.box(0.5, 0.12, 0.79, TRIM, { x, y: 2.0, z: z + sg * 0.37 });
-      k.box(0.4, 3.7, 0.45, BRICK, { x, z: z + sg * 0.22 });
-      k.pyramid(0.44, 0.49, 0.4, TRIM, { x, y: 3.7, z: z + sg * 0.22 });
+      k.roof(0.5, 1.5, 0.45, STONE, { x, y: 2.0, z: z + sg * 0.03 });
+      k.box(0.4, 3.4, 0.45, BRICK, { x, z: z + sg * 0.22 });
+      k.roof(0.44, 0.9, 0.5, STONE, { x, y: 3.4, z: z + sg * 0.01 });
     };
     for (const x of [-1.7, 3.7, 5.3]) buttress(x, FZ, 1);
     for (const x of [-5.3, -3.5, -1.7, 0.1, 1.9, 3.7, 5.3]) buttress(x, BZ, -1);
