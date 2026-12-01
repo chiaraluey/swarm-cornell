@@ -35,6 +35,7 @@ export default {
     for (let i = 0; i <= 8; i++) k.box(0.1, 5.4, 0.6, C.white, { x: ax - 5.8 + i * 1.45, z: gz, shadow: false });
     // glass on the left end, ground floor
     k.box(0.5, 5.4, ad - 0.6, GLASS, { x: ax - aw / 2 - 0.05, z: az, shadow: false });
+    k.box(0.3, 5.4, 2.4, GLASS, { x: ax + aw / 2 - 0.15, z: -4.2, shadow: false });
     // inside the Dairy Bar: counter, dipping cases, staff, a line of customers
     k.box(aw - 0.4, 0.08, 2.4, 0xe9e2d4, { x: ax, z: -4.2, shadow: false });
     k.box(aw - 0.4, 5.3, 0.06, C.cream, { x: ax, z: -5.45, shadow: false });
@@ -211,7 +212,7 @@ export default {
       k.cyl(0.25, 0.25, 0.2, C.black, { x: mx + wx, y: 0.25, z: mz + s * 0.55 - (s < 0 ? 0 : 0.2), rx: Math.PI / 2, seg: 10, shadow: false });
 
     // hedge along the back
-    k.box(20, 0.6, 0.6, C.treeDark, { x: 0.6, z: -10.9 });
+    k.box(20, 0.6, 0.6, C.tree, { x: 0.6, z: -10.9 });
 
     // ---- trees ----
     for (const [x, z, s] of [[-10.2, 0.3, 0.8], [-3.3, 10.9, 0.0], [8.6, 4.6, 0.85], [10.4, -2.6, 0.75], [-10.8, 7.6, 0.0]]) if (s) k.tree(x, z, { s });
