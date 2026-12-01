@@ -237,7 +237,7 @@ export default {
     const leaves = [C.tree, C.treeDark, C.tree, C.treeAutumn, C.treeGold, C.grassDark];
     const placed = [];
     for (let n = 0, tries = 0; n < 62 && tries < 2000; tries++) {
-      const x = -10.6 + rnd() * 21.2, z = -10.6 + rnd() * 21.2, s = 0.45 + rnd() * 0.3, r = 1.25 * s;
+      const x = -10.3 + rnd() * 20.6, z = -10.3 + rnd() * 20.6, s = 0.45 + rnd() * 0.3, r = 1.25 * s;
       if (!clear(x, z, r * 0.8) || placed.some(([px, pz, pr]) => Math.hypot(px - x, pz - z) < (pr + r) * 0.75)) continue;
       placed.push([x, z, r]);
       const pine = rnd() < 0.4;
