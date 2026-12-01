@@ -18,7 +18,7 @@ export default {
 
     // ---- the hotel tower: pale precast slab, mauve floor bands, projecting centre bay
     const FL = 1.45, N = 9, B = 1.8, top = B + N * FL;
-    const hx = -2.5, hz = -7, hw = 15, hd = 5;
+    const hx = -2.5, hz = -6.8, hw = 15, hd = 4.6;
     k.box(hw, top, hd, precast, { x: hx, z: hz });
     k.box(hw + 0.2, B, hd + 0.2, ashlar, { x: hx, z: hz });
     k.box(hw + 0.15, 0.5, hd + 0.15, precast, { x: hx, y: top, z: hz });
@@ -78,7 +78,7 @@ export default {
     }
     // ---- landscaping: big spruces by the entrance, street trees, hedges
     for (const [x, z, s] of [[-8.6, -2.6, 1.7], [-9.4, 0.8, 1.2], [-6.9, -3.4, 1.2]]) k.tree(x, z, { s, kind: 'pine', color: C.treeDark });
-    for (const [x, z, s] of [[-9.8, 6.4, 1.1], [0.6, 6.8, 0.9], [2.2, 4.4, 0.8], [-10, -9.7, 0.9], [-6, -9.7, 0.9], [-1.5, -9.7, 0.9]]) k.tree(x, z, { s });
+    for (const [x, z, s] of [[-9.8, 6.4, 1.1], [0.6, 6.8, 0.9], [2.2, 4.4, 0.8], [-10, -10.2, 0.7], [-6, -10.2, 0.7], [-1.5, -10.2, 0.7]]) k.tree(x, z, { s });
     for (const [x, z, w, d] of [[-8.6, 7.6, 5, 0.6], [1.2, 7.6, 3.6, 0.6], [3.5, 1, 0.6, 5]]) k.box(w, 0.5, d, C.treeDark, { x, z });
     // island: stone sign pylon (blank, no text) and flower beds
     k.box(0.9, 1.7, 0.45, C.limestone, { x: -3.5, y: 0.22, z: 2.6, ry: 0.5 });
