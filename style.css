@@ -21,3 +21,4 @@ body.still #hint { display: none; }
   #title { top: 20px; left: 20px; right: 20px; } #title h1 { font-size: 28px; }
   #status { left: 20px; bottom: 20px; } #hint { display: none; } .label { font-size: 11px; }
 }
+body.bare #title, body.bare #status, body.bare #hint, body.bare #labels, body.nolabels #labels { display: none; }

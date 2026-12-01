@@ -7,6 +7,8 @@ const q = new URLSearchParams(location.search);
 const STILL = q.has('still');
 const ONLY = q.get('only');
 if (STILL) document.body.classList.add('still');
+if (q.has('bare')) document.body.classList.add('bare');
+if (q.get('labels') === 'none') document.body.classList.add('nolabels');
 if (q.get('clock')) document.getElementById('clock').textContent = q.get('clock');
 if (q.get('count')) document.getElementById('count').textContent = q.get('count');
 
@@ -151,18 +153,24 @@ function setFocus(plot) {
 }
 if (ONLY) {
   const p = plots.find((p) => p.slug === ONLY);
-  if (p) { setFocus(p); controls.target.copy(p.root.position); camera.position.copy(p.root.position).addScaledVector(home.dir, 200); camera.zoom = 3.4; camera.updateProjectionMatrix(); }
+  if (p) { setFocus(p); controls.target.copy(p.root.position); camera.position.copy(p.root.position).addScaledVector(home.dir, 200); camera.zoom = +(q.get('zoom') || 3.4); camera.updateProjectionMatrix(); }
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const ALL_LABELS = q.get('labels') === 'all';
+let hover = null;
+function plotAt(e) {
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(plots.map((p) => p.root), true)[0];
+  if (hit) for (let o = hit.object; o; o = o.parent) { const p = plots.find((x) => x.root === o); if (p) return p; }
+  return null;
+}
+canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hover = plotAt(e); canvas.style.cursor = hover ? 'pointer' : ''; });
 let downAt = null;
 canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
 canvas.addEventListener('pointerup', (e) => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
-  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(plots.map((p) => p.root), true)[0];
-  let p = null;
-  if (hit) for (let o = hit.object; o; o = o.parent) { p = plots.find((x) => x.root === o); if (p) break; }
+  const p = plotAt(e);
   setFocus(p && p !== focus ? p : null);
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') setFocus(null); });
@@ -171,9 +179,9 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') setFocus(null); });
 const v = new THREE.Vector3();
 const clock = new THREE.Clock();
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.05), t = STILL ? 2 : clock.elapsedTime;
+  const dt = Math.min(clock.getDelta(), 0.05), t = STILL ? +(q.get('t') || 2) : clock.elapsedTime;
   if (!ONLY) {
-    const tgt = focus ? focus.root.position : home.target, z = focus ? 3.2 : home.zoom;
+    const tgt = focus ? focus.root.position : home.target, z = focus ? 3.2 : +(q.get('zoom') || home.zoom);
     controls.target.lerp(tgt, STILL ? 1 : 0.06);
     camera.zoom += (z - camera.zoom) * (STILL ? 1 : 0.06);
     camera.updateProjectionMatrix();
@@ -192,7 +200,7 @@ function frame() {
     v.project(camera);
     p.el.style.left = `${(v.x + 1) / 2 * innerWidth}px`;
     p.el.style.top = `${(1 - v.y) / 2 * innerHeight + 6}px`;
-    p.el.style.opacity = focus && focus !== p ? 0.25 : 1;
+    p.el.style.opacity = ALL_LABELS || p === focus || (p === hover && !focus) ? 1 : 0;
   }
   renderer.render(scene, camera);
   if (STILL) { window.__ready = true; return; }
