@@ -127,10 +127,28 @@ export default {
     // Visitors.
     person(-1.2, 6, C.slate, 0); person(0.2, 6.8, C.roofRed, 0); person(2.4, 7.1, C.copper);
     person(9.0, 4.6, C.gold); person(-2.4, -0.6, C.slate, 5.46);
-    person(-6.4, 1.4, C.brickDark, 5.46); person(-6.4, -1.0, C.cream, 5.46);
+    person(-4.6, 1.4, C.brickDark, 5.46, -Math.PI / 2); person(-4.6, 0.6, C.cream, 5.46);
     person(-2.5, 8.75, C.slate, 0.1); person(2.0, -6.0, C.treeDark, 0);
     const walkers = [person(0, 9.4, C.cornellRed), person(10.5, 0, C.slate)];
+    // Swallows circling the tower.
+    const birds = [0, 2.4].map((ph) => {
+      const g = k.sub({ y: 16 });
+      k.box(0.12, 0.08, 0.36, C.black, { parent: g, shadow: false });
+      const wings = [-1, 1].map((s) => {
+        const w = k.sub({ parent: g, y: 0.06 });
+        k.box(0.34, 0.03, 0.16, C.black, { parent: w, x: s * 0.17, shadow: false });
+        return w;
+      });
+      return { g, wings, ph };
+    });
     k.tick((t) => {
+      for (const { g, wings, ph } of birds) {
+        const a = t * 0.35 + ph;
+        g.position.set(2 + Math.cos(a) * 7, 14.9 + Math.sin(a * 2) * 0.4, Math.sin(a) * 7);
+        g.rotation.y = -a;
+        const f = Math.sin(t * 9 + ph) * 0.5;
+        wings[0].rotation.z = f; wings[1].rotation.z = -f;
+      }
       walkers[0].position.x = 3 + Math.sin(t * 0.25) * 7.5;
       walkers[0].rotation.y = Math.cos(t * 0.25) > 0 ? 0 : Math.PI;
       walkers[1].position.z = Math.sin(t * 0.2 + 1) * 9;
