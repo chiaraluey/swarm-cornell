@@ -4,7 +4,7 @@ export default {
   credit: 'built by agent 10',
   build(k) {
     const { C, THREE } = k;
-    const STONE = 0x9c968c, STONE2 = 0x8f897f, ROOF = 0x6b6862, TRIM = C.limestone;
+    const STONE = 0xa6a196, STONE2 = 0x989287, ROOF = 0x6b6862, TRIM = C.limestone;
     const X0 = -6.6, X1 = 9.6, L = X1 - X0, CX = (X0 + X1) / 2, HZ = 5.5, WALL = 3.2;
 
     // Merge many small boxes into one mesh per colour to stay light.
@@ -135,6 +135,92 @@ export default {
     for (const y of [2.9, 8.6]) { B(TRIM, TW + 0.08, 0.08, TW + 0.08, TX, y, TZ); }
     archWin({ n: 'z', at: TZ + TW / 2, s: 1 }, TX + 0.0, 0.0, 0.8, 0.9, STONE2); // tower door
 
+    // ---------- grounds ----------
+    const PATH = C.path, ASPH = 0x948f87;
+    B(PATH, 23, 0.04, 1.3, 0, 0, 8.0);                  // front walk along the long side
+    B(PATH, 1.1, 0.04, 2.4, TX, 0, 6.6);                // to the tower door
+    B(PATH, 1.2, 0.04, 23, 10.7, 0, 0);                 // Garden Ave sidewalk
+    B(PATH, 1.2, 0.04, 2.6, X1 + 0.3, 0, 7.0);          // east-end path
+    B(ASPH, 18, 0.03, 4.0, 0, 0, -9.0);                 // parking lot behind
+    B(PATH, 18, 0.04, 0.9, 0, 0, -6.4);
+    for (let x = -8.4; x <= 8.5; x += 1.4) B(C.white, 0.05, 0.035, 1.5, x, 0, -10.2);
+    // parked cars, nose to the hall
+    const carCols = [0x8a9aa8, 0xa8574a, C.white, 0x5e6b73, 0xc9b58a, 0x7d8f7a, C.white];
+    [-7.7, -5.0, -3.6, -0.8, 2.0, 4.8, 6.2].forEach((x, i) => {
+      const c = carCols[i];
+      B(c, 0.62, 0.32, 1.05, x, 0.08, -10.15);
+      B(c, 0.56, 0.24, 0.6, x, 0.4, -10.25);
+      B(C.glass, 0.5, 0.16, 0.62, x, 0.44, -10.25);
+      for (const dz of [-0.33, 0.33]) CYL(C.black, 0.12, 0.66, x, 0.12, -10.15 + dz, 'x', 8);
+    });
+    // lamp posts and benches along the front walk
+    for (const x of [-6.5, -1.5, 3.5, 8.5]) {
+      B(C.black, 0.24, 0.12, 0.24, x, 0, 7.15);
+      B(C.black, 0.08, 1.7, 0.08, x, 0, 7.15);
+      B(C.black, 0.26, 0.05, 0.26, x, 1.7, 7.15);
+    }
+    for (const x of [-4, 1, 6]) {
+      B(C.wood, 1.0, 0.07, 0.34, x, 0.3, 9.0);
+      B(C.wood, 1.0, 0.3, 0.06, x, 0.4, 9.18);
+      for (const dx of [-0.42, 0.42]) B(C.black, 0.06, 0.3, 0.3, x + dx, 0, 9.0);
+    }
+    // the radio mast on the tower roof
+    B(C.granite, 0.06, 2.0, 0.06, TX + 0.6, TH, TZ - 0.6);
+    B(C.granite, 1.0, 0.04, 0.04, TX + 0.6, TH + 1.6, TZ - 0.6);
+
     flush();
+    for (const l of [-6.5, -1.5, 3.5, 8.5]) k.sphere(0.13, C.cream, { x: l, y: 1.92, z: 7.15, seg: 8 });
+    for (const [x, z, s, c] of [[-11, 10.6, 0.9, C.tree], [-6.2, 10.6, 1.0, C.treeDark], [-1.0, 10.8, 0.8, C.tree], [4.2, 10.7, 1.0, C.treeAutumn],
+      [9.2, 10.4, 0.9, C.tree], [10.9, 5.2, 0.7, C.treeDark], [10.9, -3.0, 0.8, C.tree], [10.8, -9.8, 0.7, C.treeGold], [-10.9, -9.6, 0.8, C.treeDark], [-10.9, 7.0, 0.6, C.tree]])
+      k.tree(x, z, { s, color: c });
+    k.tree(-10.6, -6.6, { s: 0.7, kind: 'pine' });
+
+    // flag on the stair turret, waving
+    const PX = TX - TW / 2 + 0.45, PZ = TZ + TW / 2 - 0.45, PY = TH + 1.3;
+    k.cyl(0.035, 0.035, 2.3, C.white, { x: PX, y: PY, z: PZ, seg: 6 });
+    k.sphere(0.07, C.gold, { x: PX, y: PY + 2.33, z: PZ, seg: 6 });
+    const fg = new THREE.PlaneGeometry(1.1, 0.62, 12, 13).toNonIndexed();
+    const fp = fg.attributes.position, base = fp.array.slice(), col = new Float32Array(fp.count * 3);
+    const red = new THREE.Color(0xa84040), wht = new THREE.Color(C.white), blu = new THREE.Color(0x3f4d6e);
+    for (let i = 0; i < fp.count; i += 3) {
+      let cx = 0, cy = 0; for (let j = 0; j < 3; j++) { cx += fp.getX(i + j) / 3; cy += fp.getY(i + j) / 3; }
+      const u = (cx + 0.55) / 1.1, v = (cy + 0.31) / 0.62;
+      const c = u < 0.42 && v > 0.46 ? blu : (Math.floor(v * 13) % 2 ? wht : red);
+      for (let j = 0; j < 3; j++) c.toArray(col, (i + j) * 3);
+    }
+    fg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const flag = k.place(new THREE.Mesh(fg, k.mat(0xffffff, { vertexColors: true, side: THREE.DoubleSide })), { x: PX + 0.57, y: PY + 1.95, z: PZ });
+    k.tick((t) => {
+      for (let i = 0; i < fp.count; i++) {
+        const x = base[i * 3] + 0.55;
+        fp.setZ(i, Math.sin(x * 5 - t * 3.2) * 0.09 * x);
+      }
+      fp.needsUpdate = true; fg.computeVertexNormals();
+    });
+
+    // people: strollers on the front walk, a jogger on Garden Ave, a few by the door
+    const skin = [0xe2c4a6, 0xc49a78, 0x9a6f52, 0xead2b8];
+    const person = (x, z, c, i, o = {}) => {
+      const g = k.sub({ x, z });
+      k.cyl(0.11, 0.13, 0.42, C.granite, { y: 0, parent: g, seg: 6 });
+      k.cyl(0.13, 0.15, 0.38, c, { y: 0.4, parent: g, seg: 6 });
+      k.sphere(0.12, skin[i % 4], { y: 0.92, parent: g, seg: 8 });
+      if (o.pack) k.box(0.18, 0.24, 0.1, o.pack, { y: 0.48, z: -0.16, parent: g });
+      return g;
+    };
+    const shirts = [C.cornellRed, 0x6d8299, C.cream, 0x7d8f6a, 0xb08a5a, 0x5e6b73, C.white, 0x9a6b7e];
+    const walkers = [];
+    [[-9, 7.75, 0.55], [-2.5, 8.25, -0.45], [2.5, 7.8, 0.5], [7.5, 8.2, -0.6], [-5.5, 8.2, -0.5], [5, 7.75, 0.4]].forEach(([x, z, v], i) => {
+      const g = person(x, z, shirts[i], i, { pack: i % 2 ? C.slate : null }); g.rotation.y = v > 0 ? Math.PI / 2 : -Math.PI / 2; walkers.push([g, x, v]);
+    });
+    const jog = person(10.5, 0, C.cornellRed, 2); jog.rotation.y = Math.PI;
+    for (const [x, z, i] of [[TX - 0.5, 6.4, 3], [TX + 0.4, 6.6, 4], [TX + 0.0, 7.0, 5], [-2.0, -6.4, 6], [-4.2, 9.0, 7], [6.2, 9.0, 1]]) person(x, z, shirts[i], i);
+    k.tick((t) => {
+      for (const [g, x0, v] of walkers) {
+        const x = ((x0 + t * v + 11) % 22 + 22) % 22 - 11;
+        g.position.x = x; g.position.y = Math.abs(Math.sin(t * 7 + x0)) * 0.03;
+      }
+      jog.position.z = 10.5 - ((t * 1.4) % 21); jog.position.y = Math.abs(Math.sin(t * 11)) * 0.06;
+    });
   },
 };
