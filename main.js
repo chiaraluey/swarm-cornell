@@ -13,7 +13,10 @@ if (q.get('clock')) document.getElementById('clock').textContent = q.get('clock'
 if (q.get('count')) document.getElementById('count').textContent = q.get('count');
 
 const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: STILL });
+const ISOLATE = q.get('isolate');
+const WINTER = q.get('season') === 'winter';
+if (WINTER) document.body.classList.add('winter');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: STILL, alpha: q.has('transparent') });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -22,15 +25,15 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(C.paper);
+scene.background = q.has('transparent') ? null : new THREE.Color(WINTER ? 0xeceeec : C.paper);
 
 const W = 4 * PLOT + 3 * GAP, D = 3 * PLOT + 2 * GAP;
 const plotCenter = (p) => new THREE.Vector3(
   -W / 2 + PLOT / 2 + p.col * (PLOT + GAP), 0, -D / 2 + PLOT / 2 + p.row * (PLOT + GAP));
 
 // Lights
-scene.add(new THREE.HemisphereLight(0xfdf8ee, 0xb8b0a0, 1.1));
-const sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
+scene.add(new THREE.HemisphereLight(WINTER ? 0xeef3f8 : 0xfdf8ee, WINTER ? 0xa9b1ba : 0xb8b0a0, WINTER ? 1.25 : 1.1));
+const sun = new THREE.DirectionalLight(WINTER ? 0xffe9d2 : 0xfff1dc, WINTER ? 1.9 : 2.2);
 sun.position.set(-60, 90, 45);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
@@ -43,9 +46,11 @@ scene.add(sun);
 const boardMat = new THREE.MeshStandardMaterial({ color: C.path, roughness: 1 });
 const board = new THREE.Mesh(new THREE.BoxGeometry(W + 10, 4, D + 10), boardMat);
 board.position.y = -5; board.receiveShadow = true; scene.add(board);
+if (ISOLATE) { board.visible = false; }
 const edge = new THREE.Mesh(new THREE.BoxGeometry(W + 10.6, 1.2, D + 10.6),
   new THREE.MeshStandardMaterial({ color: C.wood, roughness: 0.8 }));
 edge.position.y = -7.6; scene.add(edge);
+if (ISOLATE) edge.visible = false;
 
 // Camera
 const aspect = innerWidth / innerHeight;
@@ -141,9 +146,49 @@ async function load(plot) {
   placeholder(plot);
 }
 
-await Promise.all(plots.map(load));
+await Promise.all(plots.filter((p) => !ISOLATE || p.slug === ISOLATE).map(load));
+if (WINTER) letItSnow();
 const done = plots.filter((p) => p.built).length;
 if (!q.get('count') && done < plots.length) document.getElementById('count').textContent = `${done} of ${plots.length} plots built`;
+
+// Winter: snow settles on every upward-facing surface, water freezes, snow falls.
+function letItSnow() {
+  const seen = new Set();
+  scene.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    for (const m of [].concat(o.material)) snowOn(m);
+  });
+  function snowOn(m) {
+    if (seen.has(m)) return; seen.add(m);
+    if (m.transparent) { m.color.set(0xd6e4ea); m.opacity = 0.97; m.roughness = 0.35; return; }
+    if (m === boardMat) return;
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        float snowUp = dot(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));
+        float snow = smoothstep(0.45, 0.75, snowUp);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.97, 0.975, 0.985), snow * 0.94);`);
+    };
+    m.customProgramCacheKey = () => 'snow';
+    m.needsUpdate = true;
+  }
+  boardMat.color.set(0xe6e8e6);
+  const N = 3500, pos = new Float32Array(N * 3), seed = new Float32Array(N);
+  let r = 7;
+  const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < N; i++) { pos[i * 3] = (rnd() - 0.5) * (W + 10); pos[i * 3 + 2] = (rnd() - 0.5) * (D + 10); seed[i] = rnd(); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const flakes = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.85, depthWrite: false }));
+  if (!ISOLATE) scene.add(flakes);
+  plots[0].ticks.push((t) => {
+    for (let i = 0; i < N; i++) {
+      const sp = 2 + seed[i] * 3;
+      pos[i * 3 + 1] = 40 - ((seed[i] * 50 + t * sp) % 46);
+      pos[i * 3] += Math.sin(t * 0.7 + seed[i] * 20) * 0.01;
+    }
+    geo.attributes.position.needsUpdate = true;
+  });
+}
 
 // Focus
 let focus = null;
@@ -151,8 +196,9 @@ function setFocus(plot) {
   focus = plot;
   controls.autoRotate = !STILL && !plot;
 }
-if (ONLY) {
-  const p = plots.find((p) => p.slug === ONLY);
+const ONLY_ = ONLY || ISOLATE;
+if (ONLY_) {
+  const p = plots.find((p) => p.slug === ONLY_);
   if (p) { setFocus(p); controls.target.copy(p.root.position); camera.position.copy(p.root.position).addScaledVector(home.dir, 200); camera.zoom = +(q.get('zoom') || 3.4); camera.updateProjectionMatrix(); }
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -180,7 +226,7 @@ const v = new THREE.Vector3();
 const clock = new THREE.Clock();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), t = STILL ? +(q.get('t') || 2) : clock.elapsedTime;
-  if (!ONLY) {
+  if (!ONLY_) {
     const tgt = focus ? focus.root.position : home.target, z = focus ? 3.2 : +(q.get('zoom') || home.zoom);
     controls.target.lerp(tgt, STILL ? 1 : 0.06);
     camera.zoom += (z - camera.zoom) * (STILL ? 1 : 0.06);
