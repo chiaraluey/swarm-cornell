@@ -21,11 +21,11 @@ export default {
       py += 0.003;
       return k.box(L, 0.03 + py, w, C.path, { x: (x1 + x2) / 2, z: (z1 + z2) / 2, ry: -Math.atan2(dz, dx), shadow: false });
     };
-    path(-6.4, -5.6, 11.3, 10.6, 0.7);      // the two diagonals
-    path(-6.4, 10.8, 11.3, -5.4, 0.7);
-    path(-6.6, CZ, 11.5, CZ, 0.85);         // walk from Sibley's door to the south end
-    path(-6.9, -6.9, 11.5, -6.9, 0.9);      // walk along Goldwin Smith
-    path(-6.9, -6.9, -6.9, 11.5, 0.9);      // walk along Sibley
+    path(-6.4, -5.6, 10.9, 10.3, 0.7);      // the two diagonals
+    path(-6.4, 10.8, 10.9, -5.1, 0.7);
+    path(-6.6, CZ, 11.45, CZ, 0.85);         // walk from Sibley's door to the south end
+    path(-6.9, -6.9, 11.45, -6.9, 0.9);      // walk along Goldwin Smith
+    path(-6.9, -6.9, -6.9, 11.45, 0.9);      // walk along Sibley
     path(CX, -5.8, CX, 10.0, 1.0);          // the statue-to-statue walk
     k.cyl(1.25, 1.25, 0.07, C.path, { x: CX, z: CZ, seg: 20, shadow: false });
 
@@ -47,6 +47,8 @@ export default {
       const wx = CX + side * 4.9;
       k.windows({ x: wx, z: gz, w: 5.6, d: gd, rows: 3, cols: 6, ww: 0.42, wh: 0.7, gapY: 1.15, y0: 0.7 });
     }
+    k.windows({ x: CX, z: gz, w: gw, d: gd, face: 'back', rows: 3, cols: 12, ww: 0.42, wh: 0.7, gapY: 1.15, y0: 0.7 });
+    k.windows({ x: CX, z: gz, w: gw, d: gd, face: 'left', rows: 3, cols: 3, ww: 0.42, wh: 0.7, gapY: 1.15, y0: 0.7 });
     k.windows({ x: CX, z: gz, w: gw, d: gd, face: 'right', rows: 3, cols: 3, ww: 0.42, wh: 0.7, gapY: 1.15, y0: 0.7 });
     for (const dx of [-1.1, 0, 1.1]) {                        // arched doors behind the columns
       k.box(0.6, 1.2, 0.1, C.window, { x: CX + dx, y: 0.45, z: gf + 0.03, shadow: false });
@@ -66,6 +68,7 @@ export default {
       k.box(sd, sh, len, SIB, { x: sx, z: zc });
       k.box(sd + 0.2, 0.18, len + 0.1, C.limestone, { x: sx, y: sh, z: zc });
       k.pyramid(sd + 0.3, len + 0.3, 1.3, C.slate, { x: sx, y: sh + 0.18, z: zc });
+      k.windows({ x: sx, z: zc, w: sd, d: len, face: 'left', rows: 2, cols: Math.round(len / 1.1), ww: 0.4, wh: 0.75, gapY: 1.5, y0: 0.7 });
       k.windows({ x: sx, z: zc, w: sd, d: len, face: 'right', rows: 2, cols: Math.round(len / 1.1), ww: 0.4, wh: 0.75, gapY: 1.5, y0: 0.7 });
     }
     k.box(4.2, 5.0, 3.8, C.stone, { x: sx + 0.4, z: CZ });
@@ -109,10 +112,10 @@ export default {
     // ---- trees: big shade trees lining the walks ----
     const T = [
       [-4.8, -4.8, 1.0], [-1.5, -4.8, 0.85], [6.2, -4.7, 0.9], [10, -4.9, 1.0],
-      [-4.6, 0.3, 0.95], [-4.4, 5.8, 1.05], [-4.6, 9.8, 1.0], [-1.2, 10.2, 0.85],
-      [6.2, 10.2, 0.9], [9.8, 9.8, 1.0], [10.2, 5.8, 0.9], [10.4, -0.8, 0.95],
+      [-4.6, 0.3, 0.95], [-4.4, 5.8, 1.05], [-4.6, 9.8, 1.0], [-1.2, 9.9, 0.8],
+      [6.2, 9.9, 0.8], [9.8, 9.8, 1.0], [10.2, 5.8, 0.9], [10.1, -0.8, 0.85],
       [-1.8, 1.0, 0.8], [7.6, 7.2, 0.8],
-      [-9.8, -8.8, 1.1], [-7.2, -10.4, 0.9], [-10.6, -6.2, 0.8]
+      [-9.8, -8.8, 1.1], [-7.0, -10.0, 0.8], [-10.1, -6.3, 0.75]
     ];
     T.forEach(([x, z, s], i) => k.tree(x, z, { s, color: i % 7 === 3 ? C.treeGold : i % 3 ? C.tree : C.treeDark }));
 
