@@ -137,10 +137,25 @@ export default {
       k.box(0.3, 0.42, 0.3, C.cream, { x, y: 2.6, z, shadow: false });
       k.pyramid(0.42, 0.42, 0.3, C.black, { x, y: 3.02, z, shadow: false });
     };
-    for (const [x, z] of [[-6, 6.7], [-0.4, 6.7], [5.8, 6.7], [10.4, 6.7], [4.6, 1.2]]) lamp(x, z);
+    for (const [x, z] of [[-3.6, 6.7], [-0.4, 6.7], [5.8, 6.7], [10.4, 6.7], [4.6, 1.2]]) lamp(x, z);
 
+    // benches and planters on the plaza
+    for (const [x, z, ry] of [[6.2, 2.6, 0], [9.2, 2.6, 0], [-2.0, 5.0, 0]]) {
+      const b = k.sub({ x, z, ry });
+      k.box(1.4, 0.08, 0.45, C.wood, { parent: b, y: 0.38 });
+      k.box(1.4, 0.35, 0.06, C.wood, { parent: b, y: 0.5, z: -0.2, shadow: false });
+      for (const lx of [-0.55, 0.55]) k.box(0.08, 0.38, 0.4, C.black, { parent: b, x: lx, shadow: false });
+    }
+    person(6.0, 2.7, 0xb07a8c, { sit: true, cone: 1 });
+    for (const [x, z] of [[-4.2, 2.2], [1.6, 2.2]]) {
+      k.box(1.0, 0.5, 1.0, C.concrete, { x, z });
+      k.sphere(0.45, C.treeDark, { x, y: 0.7, z, seg: 8 });
+    }
     // bike rack
-    for (let i = 0; i < 3; i++) k.box(0.05, 0.5, 0.6, C.black, { x: 8.4 + i * 0.5, z: 2.6, shadow: false });
+    for (let i = 0; i < 3; i++) {
+      const r = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.035, 4, 10, Math.PI), k.mat(C.black));
+      k.place(r, { x: 9.0 + i * 0.45, y: 0.06, z: 0.6, ry: Math.PI / 2, shadow: false });
+    }
 
     // ---- paddock with grazing Holsteins ----
     const px0 = -11.2, px1 = -4.6, pz0 = 2.1, pz1 = 6.6;
@@ -162,14 +177,15 @@ export default {
       k.box(0.3, 0.2, 0.3, 0xe8b4b0, { parent: g, x: -0.35, y: 0.32, shadow: false });
       for (const [lx, lz] of [[-0.58, -0.24], [-0.58, 0.24], [0.58, -0.24], [0.58, 0.24]]) k.box(0.16, 0.5, 0.16, C.white, { parent: g, x: lx, z: lz });
       k.box(0.05, 0.6, 0.05, C.black, { parent: g, x: -0.78, y: 0.55, rz: -0.2, shadow: false });
-      const h = k.sub({ parent: g, x: 0.7, y: 1.0 });
-      k.box(0.5, 0.42, 0.42, C.black, { parent: h, x: 0.3, y: -0.21 });
-      k.box(0.22, 0.26, 0.36, 0xe8b4b0, { parent: h, x: 0.6, y: -0.38, shadow: false });
-      k.box(0.08, 0.12, 0.7, C.black, { parent: h, x: 0.2, y: -0.06, shadow: false });
+      const h = k.sub({ parent: g, x: 0.68, y: 0.85 });
+      k.box(0.42, 0.36, 0.36, C.white, { parent: h, x: 0.24, y: -0.18 });
+      k.box(0.2, 0.37, 0.2, C.black, { parent: h, x: 0.14, y: -0.18, z: 0.09, shadow: false });
+      k.box(0.18, 0.22, 0.32, 0xe8b4b0, { parent: h, x: 0.5, y: -0.3, shadow: false });
+      k.box(0.08, 0.1, 0.62, C.black, { parent: h, x: 0.1, y: -0.04, shadow: false });
       heads.push([h, phase]);
     };
     cow(-9.0, 3.6, 0.4, 0);
-    cow(-6.4, 5.3, 2.6, 1.7);
+    cow(-6.6, 5.0, 2.8, 1.7);
 
     // ---- trees ----
     for (const [x, z, s] of [[-10.6, 0.3, 0.8], [-3.3, 10.9, 0.0], [8.6, 4.6, 0.85], [11, -2.6, 0.75], [-10.8, 7.6, 0.0]]) if (s) k.tree(x, z, { s });
@@ -178,7 +194,7 @@ export default {
     // ---- gentle animation ----
     const pose = (t) => {
       cone.rotation.y = t * 0.4;
-      for (const [h, p] of heads) h.rotation.z = -0.95 + 0.18 * Math.sin(t * 1.1 + p);
+      for (const [h, p] of heads) h.rotation.z = -0.75 + 0.15 * Math.sin(t * 1.1 + p);
       walker.position.x = -9 + ((t * 0.8) % 20);
     };
     pose(2);
