@@ -171,10 +171,15 @@ export default {
       person(x + 0.45, P + 0.1, z, i + 3, { sit: true, ry: -Math.PI / 2 });
     });
 
+    // ivy climbing the stone beside the terrace, as in the old postcards
+    for (const [x, y, w, h] of [[4.6, P, 0.9, 3.2], [4.75, P + 2.6, 0.6, 1.6], [-8.05, P, 0.7, 2.4]])
+      k.box(w, h, 0.12, C.treeDark, { x, y, z: FZ + 0.08, shadow: false });
+    k.box(0.12, 2.8, 1.4, C.treeDark, { x: EX - EW / 2 - 0.06, y: P, z: 1.6, shadow: false });
+
     // ---- the lawn: a path across the slope, one straight down, lamps and strollers
     const pathY = 8.4;
     k.box(23.9, 0.06, 1.0, C.path, { y: lawnY(pathY) + 0.01, z: pathY, rx: SLOPE });
-    k.box(1.0, 0.06, 7.1, C.path, { x: -10.6, y: lawnY(8) + 0.02, z: 8, rx: SLOPE });
+    k.box(1.0, 0.06, 6.9, C.path, { x: -10.6, y: lawnY(7.95) + 0.02, z: 7.95, rx: SLOPE });
     for (let i = 0; i < 4; i++) k.box(1.2, 0.12, 0.3, C.stone, { x: -10.6, y: P - 0.12 * (i + 1), z: TZ1 + 0.15 + i * 0.3 });
     [-6, 0, 6].forEach((x) => lamp(x, lawnY(pathY - 0.75), pathY - 0.75));
     bench(-3, lawnY(pathY - 0.85), pathY - 0.85, Math.PI);
@@ -191,9 +196,9 @@ export default {
     person(-3.6, lawnY(10.5) + 0.05, 10.5, 6, { sit: true, ry: Math.PI + 0.4 });
     // trees on the slope
     k.tree(9.6, 8.8, { s: 1.15, kind: 'pine', color: C.treeDark, y: lawnY(8.8) - 0.1 });
-    k.tree(7.2, 10.6, { s: 0.85, color: C.tree, y: lawnY(10.6) - 0.1 });
-    k.tree(-7.6, 10.4, { s: 1.0, color: C.tree, y: lawnY(10.4) - 0.1 });
-    k.tree(0.8, 10.8, { s: 0.7, color: C.treeGold, y: lawnY(10.8) - 0.1 });
+    k.tree(7.0, 9.7, { s: 0.85, color: C.tree, y: lawnY(9.7) - 0.1 });
+    k.tree(-7.6, 9.8, { s: 1.0, color: C.tree, y: lawnY(9.8) - 0.1 });
+    k.tree(0.8, 10.0, { s: 0.7, color: C.treeGold, y: lawnY(10.0) - 0.1 });
     k.tree(10.2, 3.2, { s: 0.9, color: C.tree, y: P - 0.05 });
 
     // ---- Ho Plaza: lamps, benches, students heading in, trees
