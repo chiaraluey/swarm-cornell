@@ -10,7 +10,7 @@ export default {
     k.box(23, 0.04, 2.3, asphalt, { x: 0, z: 10.35, shadow: false });
     for (let i = 0; i < 7; i++) k.box(1.2, 0.02, 0.12, C.gold, { x: -9 + i * 3, y: 0.04, z: 10.35, shadow: false });
     k.box(23, 0.06, 0.8, C.path, { x: 0, z: 8.8, shadow: false });
-    k.box(0.8, 0.06, 20.4, C.path, { x: 11.1, z: -1.8, shadow: false });
+    k.box(0.8, 0.06, 19.9, C.path, { x: 11.1, z: -1.55, shadow: false });
     k.cyl(4.2, 4.2, 0.05, asphalt, { x: -3.5, z: 2.2, seg: 28, shadow: false });
     k.box(3, 0.05, 4.6, asphalt, { x: -3.5, z: 6.9, shadow: false });
     k.cyl(1.9, 1.9, 0.12, C.concrete, { x: -3.5, z: 2.2, seg: 24 });
@@ -70,15 +70,15 @@ export default {
     k.box(1.3, 5.8, 1.2, C.limestone, { x: 10.2, z: 5.4 });
     k.box(1.32, 0.7, 1.22, rubble, { x: 10.2, z: 5.4 });
     k.box(0.08, 0.35, 0.18, C.window, { x: 10.88, y: 4.6, z: 5.4 });
-    k.box(1.1, 0.06, 1.4, C.glass, { x: 11.0, y: 2.3, z: 6.8, rz: -0.25 });
+    k.box(1.1, 0.06, 1.4, C.glass, { x: 10.9, y: 2.3, z: 6.8, rz: -0.25 });
     // rooftop mechanical towers with louvers
     for (const z of [-0.6, 0.9]) {
       k.box(1.2, 1.9, 1.2, C.concrete, { x: 7.4, y: sh, z });
       for (let i = 0; i < 4; i++) k.box(0.04, 0.08, 0.9, C.granite, { x: 8.02, y: sh + 0.5 + i * 0.3, z });
     }
     // ---- landscaping: big spruces by the entrance, street trees, hedges
-    for (const [x, z, s] of [[-8.6, -2.6, 1.7], [-10, 0.6, 1.4], [-6.9, -3.4, 1.2]]) k.tree(x, z, { s, kind: 'pine', color: C.treeDark });
-    for (const [x, z, s] of [[-10.3, 6.5, 1.1], [0.6, 6.8, 0.9], [2.2, 4.4, 0.8], [-10.4, -10.6, 1], [-6, -10.7, 0.9], [-1.5, -10.6, 1]]) k.tree(x, z, { s });
+    for (const [x, z, s] of [[-8.6, -2.6, 1.7], [-9.4, 0.8, 1.2], [-6.9, -3.4, 1.2]]) k.tree(x, z, { s, kind: 'pine', color: C.treeDark });
+    for (const [x, z, s] of [[-9.8, 6.4, 1.1], [0.6, 6.8, 0.9], [2.2, 4.4, 0.8], [-10, -9.7, 0.9], [-6, -9.7, 0.9], [-1.5, -9.7, 0.9]]) k.tree(x, z, { s });
     for (const [x, z, w, d] of [[-8.6, 7.6, 5, 0.6], [1.2, 7.6, 3.6, 0.6], [3.5, 1, 0.6, 5]]) k.box(w, 0.5, d, C.treeDark, { x, z });
     // island: stone sign pylon (blank, no text) and flower beds
     k.box(0.9, 1.7, 0.45, C.limestone, { x: -3.5, y: 0.22, z: 2.6, ry: 0.5 });
