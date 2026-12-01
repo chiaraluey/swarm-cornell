@@ -42,7 +42,7 @@ export default {
     }
 
     // --- Sibley Hall (South, -Z): 19th-century Second Empire limestone wing ---
-    const sibX = 2.2, sibZ = -8.6, sibW = 14.4, sibD = 4.8;
+    const sibX = 2.2, sibZ = -8.2, sibW = 14.4, sibD = 4.6;
     // Rusticated stone base
     k.box(sibW + 0.28, 1.05, sibD + 0.28, C.stone, { x: sibX, y: 0, z: sibZ });
     // Main limestone body
@@ -52,10 +52,11 @@ export default {
     k.box(sibW + 0.45, 0.36, sibD + 0.45, C.sandstone, { x: sibX, y: 6.6, z: sibZ });
 
     // Projecting south Arts Quad entry bay (-Z) with pediment, upper windows & stone steps
-    k.box(4.2, 6.6, 0.45, C.limestone, { x: sibX, y: 0, z: sibZ - sibD / 2 - 0.18 });
-    k.roof(0.6, 4.4, 1.15, C.sandstone, { x: sibX, y: 6.95, z: sibZ - sibD / 2 - 0.16, ry: Math.PI / 2 });
-    k.box(1.5, 2.1, 0.25, C.wood, { x: sibX, y: 0.35, z: sibZ - sibD / 2 - 0.35, shadow: false });
-    k.box(2.8, 0.35, 0.85, C.stone, { x: sibX, y: 0, z: sibZ - sibD / 2 - 0.6, shadow: false });
+    k.box(4.2, 6.6, 0.42, C.limestone, { x: sibX, y: 0, z: sibZ - sibD / 2 - 0.16 });
+    k.roof(0.55, 4.4, 1.15, C.sandstone, { x: sibX, y: 6.95, z: sibZ - sibD / 2 - 0.14, ry: Math.PI / 2 });
+    k.box(1.5, 2.1, 0.25, C.wood, { x: sibX, y: 0.35, z: sibZ - sibD / 2 - 0.32, shadow: false });
+    k.box(2.8, 0.35, 0.65, C.stone, { x: sibX, y: 0, z: sibZ - sibD / 2 - 0.55, shadow: false });
+    k.box(2.2, 0.12, 0.5, C.path, { x: sibX, y: 0, z: -11.15, shadow: false });
     // Second-floor windows on the projecting Arts Quad pavilion
     for (const wx of [-1.25, 0, 1.25]) {
       k.box(0.68, 1.45, 0.12, C.window, { x: sibX + wx, y: 4.1, z: sibZ - sibD / 2 - 0.42, shadow: false });
@@ -300,5 +301,113 @@ export default {
       k.box(0.08, studioH, 0.08, mullionMat, { x: mx, y: studioY, z: 2.3, shadow: false });
       k.box(0.08, studioH, 0.08, mullionMat, { x: mx, y: studioY, z: -3.1, shadow: false });
     }
+
+    // --- Streetscape: Crosswalk, Lamp Posts, Benches, Bike Rack & Flag ---
+    // Crosswalk on University Avenue near the west plaza
+    for (let cz = 5.95; cz <= 8.85; cz += 0.58) {
+      k.box(1.15, 0.12, 0.28, C.cream, { x: 9.8, y: 0, z: cz, shadow: false });
+    }
+
+    // Low stone wall along the north gorge-side verge
+    k.box(22.6, 0.38, 0.28, C.stone, { x: 0, y: 0, z: 10.45 });
+
+    // Campus lamp posts
+    const lamp = (x, z) => {
+      k.cyl(0.05, 0.07, 1.9, C.black, { x, y: 0.12, z, seg: 6, shadow: false });
+      k.sphere(0.15, C.cream, { x, y: 2.08, z, seg: 8, shadow: false });
+    };
+    for (const [lx, lz] of [[-8.6, 5.15], [-3.0, 5.15], [9.2, 5.15], [-5.2, 9.85], [5.8, 9.85], [10.4, -2.4]]) {
+      lamp(lx, lz);
+    }
+
+    // Wooden campus benches on the west plaza & north sidewalk
+    const bench = (x, z, ry = 0) => {
+      const g = k.sub({ x, y: 0.12, z, ry });
+      k.box(1.35, 0.1, 0.42, C.wood, { y: 0.28, parent: g, shadow: false });
+      k.box(1.35, 0.26, 0.08, C.wood, { y: 0.36, z: -0.17, parent: g, shadow: false });
+      k.box(0.12, 0.28, 0.36, C.granite, { x: -0.5, y: 0, parent: g, shadow: false });
+      k.box(0.12, 0.28, 0.36, C.granite, { x: 0.5, y: 0, parent: g, shadow: false });
+    };
+    bench(10.5, -0.8, Math.PI / 2);
+    bench(10.5, -4.4, Math.PI / 2);
+    bench(2.2, 9.95, 0);
+
+    // Bike rack tucked under the covered Sibley-Milstein passage
+    k.box(2.2, 0.08, 0.5, C.granite, { x: 6.4, y: 0.12, z: -4.9, shadow: false });
+    for (let i = 0; i < 4; i++) {
+      const bx = 5.65 + i * 0.5;
+      k.box(0.06, 0.42, 0.44, C.black, { x: bx, y: 0.16, z: -4.9, shadow: false });
+      if (i < 3) {
+        const bikeCol = [C.cornellRed, C.waterDeep, C.gold][i];
+        k.box(0.08, 0.36, 0.72, bikeCol, { x: bx + 0.14, y: 0.22, z: -4.9, shadow: false });
+      }
+    }
+
+    // Gentle animated Cornell banner/flag near Sibley-Milstein Arts Quad approach
+    k.cyl(0.05, 0.07, 4.4, C.stone, { x: 10.2, y: 0.12, z: -6.2, seg: 8 });
+    const flagPivot = k.sub({ x: 10.2, y: 4.15, z: -6.2 });
+    k.box(1.05, 0.56, 0.05, C.cornellRed, { x: 0.52, y: -0.25, parent: flagPivot, shadow: false });
+    k.box(0.24, 0.24, 0.07, C.white, { x: 0.4, y: -0.08, parent: flagPivot, shadow: false });
+    k.tick((t) => {
+      flagPivot.rotation.y = Math.sin(t * 2.1) * 0.28 + 0.35;
+    });
+
+    // --- Animated Vehicles on University Avenue (gliding under the 50ft cantilever!) ---
+    // Miniature Cornell TCAT-style transit bus in the south lane (z = 6.5, right under the cantilever)
+    const bus = k.sub({ x: 1.8, y: 0.12, z: 6.45 });
+    k.box(2.7, 0.96, 0.96, C.white, { y: 0.18, parent: bus });
+    k.box(2.74, 0.18, 0.98, C.cornellRed, { y: 0.34, parent: bus, shadow: false });
+    k.box(2.45, 0.34, 1.0, C.window, { y: 0.64, parent: bus, shadow: false });
+    for (const wx of [-0.82, 0.82]) {
+      k.cyl(0.18, 0.18, 1.04, C.black, { x: wx, y: 0.18, z: -0.52, rx: Math.PI / 2, seg: 10, parent: bus, shadow: false });
+    }
+
+    // Miniature passing car in the north lane (z = 8.35)
+    const car = k.sub({ x: -5.4, y: 0.12, z: 8.35 });
+    k.box(1.45, 0.38, 0.74, C.slate, { y: 0.14, parent: car });
+    k.box(0.82, 0.3, 0.66, C.glass, { x: 0.06, y: 0.5, parent: car, shadow: false });
+    for (const wx of [-0.44, 0.44]) {
+      k.cyl(0.14, 0.14, 0.78, C.black, { x: wx, y: 0.14, z: -0.39, rx: Math.PI / 2, seg: 8, parent: car, shadow: false });
+    }
+
+    // Smooth looping travel along University Ave; at STILL t=2, bus sits right under the cantilever!
+    k.tick((t) => {
+      const span = 19.6;
+      const busPos = (((t * 1.15 + 9.3) % span) + span) % span - span / 2;
+      bus.position.x = busPos;
+      const carPos = span / 2 - ((((t * 1.45 + 12.3) % span) + span) % span);
+      car.position.x = carPos;
+    });
+
+    // --- Miniature Cornell AAP Architecture Students ---
+    const person = (x, z, coat, tube = false) => {
+      k.cyl(0.11, 0.14, 0.52, coat, { x, y: 0.14, z, seg: 8, shadow: false });
+      k.sphere(0.11, C.sandstone, { x, y: 0.76, z, seg: 8, shadow: false });
+      if (tube) {
+        // Tiny white rolled-up architecture drawing tube!
+        k.cyl(0.03, 0.03, 0.42, C.white, { x: x + 0.15, y: 0.42, z, rz: 0.45, seg: 6, shadow: false });
+      }
+    };
+    person(9.9, 1.3, C.cornellRed, true);
+    person(10.35, 2.05, C.slate, false);
+    person(9.8, 4.9, C.waterDeep, true);
+    person(4.2, 4.9, C.treeDark, false);
+    person(-3.8, 9.9, C.roofRed, false);
+    person(6.8, 9.85, C.wood, true);
+    person(7.8, -4.4, C.gold, false);
+    person(9.8, -3.2, C.slate, true);
+    person(1.6, -11.1, C.cornellRed, false);
+
+    // --- Cornell Foliage: Gorge-edge trees (+Z) & Arts Quad accents ---
+    // North verge along Fall Creek Gorge edge (kept strictly inside [-11.5, 11.5])
+    k.tree(-9.6, 10.45, { s: 0.65, color: C.treeGold });
+    k.tree(-6.4, 10.45, { s: 0.65, color: C.tree, kind: 'pine' });
+    k.tree(-1.4, 10.45, { s: 0.65, color: C.treeAutumn });
+    k.tree(3.8, 10.45, { s: 0.66, color: C.tree });
+    k.tree(8.4, 10.45, { s: 0.65, color: C.treeGold });
+    // West / Arts Quad perimeter trees (framing Sibley & Rand)
+    k.tree(-9.6, -8.8, { s: 0.88, color: C.treeAutumn });
+    k.tree(-6.8, -9.6, { s: 0.8, color: C.treeDark, kind: 'pine' });
+    k.tree(10.0, -9.4, { s: 0.8, color: C.treeGold });
   },
 };
