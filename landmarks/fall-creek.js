@@ -6,7 +6,7 @@ export default {
     k.hideGround();
     const start = k.group.children.length;
     const SHALE = 0x87847e, SHALE_D = 0x706e6a, SILT = 0xa6a196;
-    const TOP = 6, BOT = -3, E = 12;
+    const TOP = 4.5, BOT = -3, E = 12;
     const zc = (x) => 0.8 * Math.sin(x * 0.22 + 0.3);
     const hwAt = (y) => 2.8 + 4.2 * Math.pow((y - BOT) / (TOP - BOT), 1.5);
     const noise = (x, i) => 0.3 * Math.sin(x * 0.9 + i * 1.7) + 0.18 * Math.sin(x * 2.3 + i * 0.6);
