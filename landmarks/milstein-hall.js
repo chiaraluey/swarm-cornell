@@ -51,16 +51,60 @@ export default {
     k.box(5.0, 8.0, 9.6, C.brick, { x: -8.5, y: 0, z: -1.4 });
     k.box(5.2, 0.3, 9.8, C.limestone, { x: -8.5, y: 8.0, z: -1.4 });
 
-    // --- Concrete Dome (Crit Room) beneath Milstein Plate ---
-    const domeGeo = new THREE.SphereGeometry(3.4, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2);
-    domeGeo.scale(1.12, 0.96, 1.0);
-    const dome = new THREE.Mesh(domeGeo, concreteMat);
-    k.place(dome, { x: 3.8, y: 0.12, z: 1.0 });
-
-    // Structural support piers (tucked back from University Ave so the 50ft cantilever floats cleanly!)
+    // --- Concrete Dome (Crit Room) & Lower Level beneath Milstein Plate ---
     const soffitY = 3.8;
-    for (const [px, pz] of [[-2.6, 2.8], [0.4, 2.8], [8.2, 2.2], [-2.6, -2.8], [8.2, -2.8]]) {
-      k.box(0.5, soffitY, 0.5, concreteMat, { x: px, y: 0, z: pz });
+    const domeMat = k.mat(0xdad4c8, { roughness: 0.72, flatShading: false });
+    const domeX = 5.0, domeZ = 1.6;
+
+    // Subtle sunken crit-room concrete plinth & plaza curb around dome
+    k.cyl(4.1, 4.2, 0.22, C.stone, { x: domeX, y: 0.08, z: domeZ, seg: 32, shadow: false });
+
+    // Smooth poured-in-place concrete dome ("the blob under the box")
+    const domeGeo = new THREE.SphereGeometry(3.5, 32, 18, 0, Math.PI * 2, 0, Math.PI / 2);
+    domeGeo.scale(1.12, 1.02, 1.0);
+    const dome = new THREE.Mesh(domeGeo, domeMat);
+    k.place(dome, { x: domeX, y: 0.22, z: domeZ });
+
+    // Stepped OMA auditorium ribs climbing the outer west/south slope of the dome
+    for (let i = 0; i < 4; i++) {
+      const r = 3.62 - i * 0.34;
+      const yStep = 0.45 + i * 0.46;
+      const arc = new THREE.Mesh(
+        new THREE.TorusGeometry(r, 0.09, 6, 20, Math.PI * 0.55),
+        k.mat(C.stone, { roughness: 0.8 })
+      );
+      arc.rotation.x = Math.PI / 2;
+      arc.rotation.z = -Math.PI * 0.15;
+      k.place(arc, { x: domeX, y: yStep, z: domeZ, shadow: false });
+    }
+
+    // Sculpted concrete crit-room entry portal facing +X (Arts Quad / West approach)
+    k.box(0.8, 2.0, 2.1, domeMat, { x: domeX + 3.75, y: 0.22, z: domeZ });
+    k.box(0.22, 1.72, 1.48, C.window, { x: domeX + 4.12, y: 0.22, z: domeZ, shadow: false });
+    // Concrete entry steps leading up from west plaza
+    for (let s = 0; s < 3; s++) {
+      k.box(0.32, 0.12 + s * 0.08, 2.5, C.concrete, { x: domeX + 4.72 - s * 0.28, y: 0.08, z: domeZ, shadow: false });
+    }
+
+    // Lower-level glazed enclosure along the north edge of the dome (tucked under the cantilever)
+    const lowerGlassZ = 4.55;
+    k.box(7.2, soffitY - 0.15, 0.12, glassMat, { x: 1.4, y: 0.14, z: lowerGlassZ, shadow: false });
+    for (let i = 0; i <= 5; i++) {
+      k.box(0.08, soffitY - 0.14, 0.16, mullionMat, { x: -2.2 + i * 1.44, y: 0.14, z: lowerGlassZ, shadow: false });
+    }
+    // Lower-level concrete gallery core wall on the east/south side of the dome
+    k.box(4.6, soffitY - 0.14, 5.2, concreteMat, { x: -1.4, y: 0.14, z: 0.8 });
+    // Glazed gallery display window facing the Sibley passage
+    k.box(3.4, 2.2, 0.12, glassMat, { x: -1.4, y: 0.6, z: -1.82, shadow: false });
+    // Covered Sibley-Milstein passage entrance doors (glass vestibule)
+    k.box(3.2, 2.6, 0.18, glassMat, { x: 2.2, y: 0.14, z: -3.55, shadow: false });
+    for (const dx of [0.65, 1.68, 2.72, 3.75]) {
+      k.box(0.08, 2.6, 0.22, mullionMat, { x: dx, y: 0.14, z: -3.55, shadow: false });
+    }
+
+    // Sleek round architectural columns carrying the cantilevered plate (placed back from the road!)
+    for (const [px, pz] of [[-3.6, 3.8], [-0.4, 3.8], [8.8, 3.6], [-3.6, -2.8], [8.8, -2.8]]) {
+      k.cyl(0.24, 0.26, soffitY, concreteMat, { x: px, y: 0, z: pz, seg: 12 });
     }
 
     // --- Milstein Hall Upper Plate (Long Low Cantilevered Studio Box) ---
