@@ -55,6 +55,7 @@ export default {
     const fallMat = k.mat(C.foam, { transparent: true, opacity: 0.85 });
     const fall = new THREE.Mesh(new THREE.BoxGeometry(0.25, UP - BOT, 4), fallMat);
     k.place(fall, { x: FX + 0.15, y: BOT + (UP - BOT) / 2 + 0.05, z: zc(FX) });
+    k.box(0.5, 0.08, 4.2, C.foam, { x: FX - 0.1, y: UP + 0.2, z: zc(FX), shadow: false });
     const streaks = [];
     for (let j = 0; j < 7; j++) {
       const m = k.box(0.12, 0.7, 0.18, C.white, { x: FX + 0.3, y: 0, z: zc(FX) - 1.6 + j * 0.53, shadow: false });
@@ -151,6 +152,11 @@ export default {
     const walker = person(BX - 0.15, zm, C.gold, { pack: C.brickDark });
     k.tick((t) => { walker.position.z = zm + Math.sin(t * 0.12 - 0.24) * (L / 2 - 1); walker.rotation.y = Math.cos(t * 0.12 - 0.24) > 0 ? 0 : Math.PI; });
     person(-3.2, rim(-3.5, -1) - 1.3, C.slate, { y: TOP + 0.3 });
+    person(-3.8, rim(-3.5, -1) - 1.3, C.brick, { y: TOP + 0.3 });
+    person(9.5, zc(9.5) + 1.9, C.treeDark, { y: BOT + 0.35, ry: -1.2, pack: C.gold });
+    person(-6, zc(-6) - 2.2, C.cornellRed, { y: UP + 0.06, ry: 2 });
+    // Stone wall along the rim at the south end of the bridge.
+    for (let x = BX + 1.6; x < BX + 6; x += 1.1) k.box(1, 0.35, 0.3, C.limestone, { x, y: TOP + 0.3, z: rim(x, -1) - 0.4 });
     person(BX - 1.6, Z1 + 2.5, C.cream, { y: TOP + 0.3, pack: C.cornellRed });
 
     // Autumn woods on the rims, hemlocks clinging to ledges.
@@ -161,7 +167,7 @@ export default {
         const tx = x + (off > 2 ? 1.1 : 0) + Math.sin(x * 3 + side) * 0.4;
         const tz = rim(tx, side) + side * (off + Math.sin(x * 1.7) * 0.5);
         if (Math.abs(tx - BX) < 1.6 || Math.abs(tz) > 11 || Math.abs(tx) > 11) continue;
-        if ((side < 0 && Math.abs(tx + 3.5) < 1.2 && off < 2) || (side > 0 && Math.abs(tx - 7) < 1.2 && off < 2)) continue;
+        if ((side < 0 && tx > 3 && off < 2) || (side < 0 && Math.abs(tx + 3.5) < 1.2 && off < 2) || (side > 0 && Math.abs(tx - 7) < 1.2 && off < 2)) continue;
         const pine = n % 4 === 3;
         k.tree(tx, tz, { y: TOP + 0.3, s: 0.65 + 0.2 * Math.abs(Math.sin(n * 1.3)), color: pine ? C.treeDark : leaf[n % leaf.length], kind: pine ? 'pine' : undefined });
         n++;
