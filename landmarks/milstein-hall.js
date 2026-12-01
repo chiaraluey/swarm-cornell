@@ -41,15 +41,83 @@ export default {
       k.box(1.1, 0.12, 0.12, C.cream, { x, y: 0, z: 7.4, shadow: false });
     }
 
-    // --- Sibley Hall (South, -Z) ---
-    k.box(14.4, 6.6, 4.8, C.limestone, { x: 2.2, y: 0, z: -8.6 });
-    k.box(14.8, 0.35, 5.2, C.sandstone, { x: 2.2, y: 6.6, z: -8.6 });
-    k.box(13.8, 1.8, 4.2, C.slate, { x: 2.2, y: 6.95, z: -8.6 });
-    k.roof(14.0, 4.4, 1.1, C.slate, { x: 2.2, y: 8.75, z: -8.6 });
+    // --- Sibley Hall (South, -Z): 19th-century Second Empire limestone wing ---
+    const sibX = 2.2, sibZ = -8.6, sibW = 14.4, sibD = 4.8;
+    // Rusticated stone base
+    k.box(sibW + 0.28, 1.05, sibD + 0.28, C.stone, { x: sibX, y: 0, z: sibZ });
+    // Main limestone body
+    k.box(sibW, 5.55, sibD, C.limestone, { x: sibX, y: 1.05, z: sibZ });
+    // Sandstone stringcourse & cornice
+    k.box(sibW + 0.2, 0.2, sibD + 0.2, C.sandstone, { x: sibX, y: 3.7, z: sibZ, shadow: false });
+    k.box(sibW + 0.45, 0.36, sibD + 0.45, C.sandstone, { x: sibX, y: 6.6, z: sibZ });
 
-    // --- Rand Hall (East, -X) ---
-    k.box(5.0, 8.0, 9.6, C.brick, { x: -8.5, y: 0, z: -1.4 });
-    k.box(5.2, 0.3, 9.8, C.limestone, { x: -8.5, y: 8.0, z: -1.4 });
+    // Projecting south Arts Quad entry bay (-Z) with pediment, upper windows & stone steps
+    k.box(4.2, 6.6, 0.45, C.limestone, { x: sibX, y: 0, z: sibZ - sibD / 2 - 0.18 });
+    k.roof(0.6, 4.4, 1.15, C.sandstone, { x: sibX, y: 6.95, z: sibZ - sibD / 2 - 0.16, ry: Math.PI / 2 });
+    k.box(1.5, 2.1, 0.25, C.wood, { x: sibX, y: 0.35, z: sibZ - sibD / 2 - 0.35, shadow: false });
+    k.box(2.8, 0.35, 0.85, C.stone, { x: sibX, y: 0, z: sibZ - sibD / 2 - 0.6, shadow: false });
+    // Second-floor windows on the projecting Arts Quad pavilion
+    for (const wx of [-1.25, 0, 1.25]) {
+      k.box(0.68, 1.45, 0.12, C.window, { x: sibX + wx, y: 4.1, z: sibZ - sibD / 2 - 0.42, shadow: false });
+    }
+
+    // Sibley Hall tall windows on all four facades
+    k.windows({ x: sibX, y: 0, z: sibZ, w: sibW, d: sibD, face: 'front', rows: 2, cols: 7, ww: 0.72, wh: 1.45, gapY: 2.55, y0: 1.55 });
+    k.windows({ x: sibX, y: 0, z: sibZ, w: sibW, d: sibD, face: 'back', rows: 2, cols: 7, ww: 0.72, wh: 1.45, gapY: 2.55, y0: 1.55 });
+    k.windows({ x: sibX, y: 0, z: sibZ, w: sibW, d: sibD, face: 'right', rows: 2, cols: 2, ww: 0.75, wh: 1.45, gapY: 2.55, y0: 1.55 });
+    k.windows({ x: sibX, y: 0, z: sibZ, w: sibW, d: sibD, face: 'left', rows: 2, cols: 2, ww: 0.75, wh: 1.45, gapY: 2.55, y0: 1.55 });
+
+    // Sloped Second Empire slate mansard roof
+    const mansardGeo = new THREE.CylinderGeometry(1, 1.14, 2.0, 4, 1);
+    mansardGeo.rotateY(Math.PI / 4);
+    mansardGeo.translate(0, 1.0, 0);
+    mansardGeo.scale(sibW * 0.63, 1, sibD * 0.62);
+    const mansard = new THREE.Mesh(mansardGeo, k.mat(C.slate, { roughness: 0.85 }));
+    k.place(mansard, { x: sibX, y: 6.96, z: sibZ });
+    // Slate mansard cresting cap
+    k.box(sibW - 1.5, 0.18, sibD - 1.4, C.granite, { x: sibX, y: 8.95, z: sibZ, shadow: false });
+
+    // Dormer windows along north (+Z) and south (-Z) mansard slopes
+    for (const dx of [-4.6, -2.2, 0.2, 2.6, 5.0]) {
+      for (const side of [1, -1]) {
+        const dz = sibZ + side * 1.98;
+        k.box(0.86, 1.05, 0.55, C.limestone, { x: sibX + dx, y: 7.25, z: dz, shadow: false });
+        k.box(0.52, 0.72, 0.62, C.window, { x: sibX + dx, y: 7.36, z: dz, shadow: false });
+        k.roof(0.98, 0.68, 0.36, C.slate, { x: sibX + dx, y: 8.3, z: dz, shadow: false });
+      }
+    }
+
+    // Iconic Sibley Dome cupola accent on the west (+X) end of Sibley
+    const cupX = sibX + 5.1, cupZ = sibZ;
+    k.cyl(1.45, 1.55, 1.1, C.limestone, { x: cupX, y: 8.9, z: cupZ, seg: 12 });
+    k.sphere(1.45, C.copper, { x: cupX, y: 10.0, z: cupZ, dome: true, seg: 16 });
+    k.cyl(0.28, 0.32, 0.55, C.limestone, { x: cupX, y: 11.35, z: cupZ, seg: 8 });
+    k.cone(0.34, 0.45, C.copper, { x: cupX, y: 11.9, z: cupZ, seg: 8 });
+
+    // --- Rand Hall (East, -X): 3-story early-20th-century industrial red-brick hall ---
+    const randX = -8.5, randZ = -1.4, randW = 5.0, randD = 9.6;
+    // Stone foundation
+    k.box(randW + 0.22, 0.95, randD + 0.22, C.stone, { x: randX, y: 0, z: randZ });
+    // Main brick volume
+    k.box(randW, 7.05, randD, C.brick, { x: randX, y: 0.95, z: randZ });
+    // Brick pilasters dividing industrial bays
+    for (const pz of [-5.8, -3.6, -1.4, 0.8, 3.0]) {
+      k.box(randW + 0.24, 7.05, 0.36, C.brickDark, { x: randX, y: 0.95, z: pz, shadow: false });
+    }
+    // Limestone stringcourse & parapet cap
+    k.box(randW + 0.26, 0.18, randD + 0.26, C.limestone, { x: randX, y: 5.55, z: randZ, shadow: false });
+    k.box(randW + 0.36, 0.34, randD + 0.36, C.limestone, { x: randX, y: 8.0, z: randZ });
+    // Recessed tar/gravel roof & industrial rooftop skylight monitor
+    k.box(randW - 0.5, 0.12, randD - 0.5, C.granite, { x: randX, y: 8.26, z: randZ, shadow: false });
+    k.box(2.1, 0.85, 5.2, C.slate, { x: randX, y: 8.34, z: randZ - 0.4 });
+    k.box(2.2, 0.45, 4.4, glassMat, { x: randX, y: 8.52, z: randZ - 0.4, shadow: false });
+    k.box(1.1, 1.35, 1.1, C.brickDark, { x: randX - 0.8, y: 8.34, z: randZ + 3.0 });
+
+    // Large industrial multi-pane studio windows on Rand Hall
+    k.windows({ x: randX, y: 0, z: randZ, w: randW, d: randD, face: 'front', rows: 3, cols: 2, ww: 1.35, wh: 1.35, gapY: 2.15, y0: 1.3 });
+    k.windows({ x: randX, y: 0, z: randZ, w: randW, d: randD, face: 'back', rows: 3, cols: 2, ww: 1.35, wh: 1.35, gapY: 2.15, y0: 1.3 });
+    k.windows({ x: randX, y: 0, z: randZ, w: randW, d: randD, face: 'left', rows: 3, cols: 4, ww: 1.35, wh: 1.35, gapY: 2.15, y0: 1.3 });
+    k.windows({ x: randX, y: 0, z: randZ, w: randW, d: randD, face: 'right', rows: 3, cols: 4, ww: 1.35, wh: 1.35, gapY: 2.15, y0: 1.3 });
 
     // --- Concrete Dome (Crit Room) & Lower Level beneath Milstein Plate ---
     const soffitY = 3.8;
@@ -219,10 +287,18 @@ export default {
     k.box(6.0, floorH, 2.8, concreteMat, { x: 2.0, y: soffitY, z: -4.9 });
     k.box(6.0, roofH, 2.8, concreteMat, { x: 2.0, y: roofY, z: -4.9 });
     k.box(5.4, 0.1, 2.2, C.meadow, { x: 2.0, y: copingY, z: -4.9, shadow: false });
+    for (const mz of [-4.2, -5.0, -5.8]) {
+      k.box(0.08, studioH, 0.08, mullionMat, { x: 4.9, y: studioY, z: mz, shadow: false });
+      k.box(0.08, studioH, 0.08, mullionMat, { x: -0.9, y: studioY, z: mz, shadow: false });
+    }
 
     k.box(1.7, studioH, 5.4, glassMat, { x: -5.3, y: studioY, z: -0.4, shadow: false });
     k.box(1.8, floorH, 5.6, concreteMat, { x: -5.3, y: soffitY, z: -0.4 });
     k.box(1.8, roofH, 5.6, concreteMat, { x: -5.3, y: roofY, z: -0.4 });
     k.box(1.4, 0.1, 5.0, C.meadow, { x: -5.3, y: copingY, z: -0.4, shadow: false });
+    for (const mx of [-4.8, -5.6]) {
+      k.box(0.08, studioH, 0.08, mullionMat, { x: mx, y: studioY, z: 2.3, shadow: false });
+      k.box(0.08, studioH, 0.08, mullionMat, { x: mx, y: studioY, z: -3.1, shadow: false });
+    }
   },
 };
