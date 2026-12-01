@@ -112,9 +112,11 @@ export default {
     for (const x of front) lancet({ x, y: 1.85, z: FZ }, 0.55, 2.1);
     for (const x of back) lancet({ x, y: 1.85, z: BZ, ry: Math.PI }, 0.55, 2.1);
     const buttress = (x, z, sg) => {
-      k.box(0.42, 3.6, 0.55, BRICK, { x, z: z + sg * 0.27 });
-      k.box(0.5, 0.45, 0.62, STONE, { x, z: z + sg * 0.27 });
-      k.pyramid(0.42, 0.55, 0.45, TRIM, { x, y: 3.6, z: z + sg * 0.27 });
+      k.box(0.46, 2.0, 0.75, BRICK, { x, z: z + sg * 0.37 });
+      k.box(0.54, 0.45, 0.82, STONE, { x, z: z + sg * 0.37 });
+      k.box(0.5, 0.12, 0.79, TRIM, { x, y: 2.0, z: z + sg * 0.37 });
+      k.box(0.4, 3.7, 0.45, BRICK, { x, z: z + sg * 0.22 });
+      k.pyramid(0.44, 0.49, 0.4, TRIM, { x, y: 3.7, z: z + sg * 0.22 });
     };
     for (const x of [-1.7, 3.7, 5.3]) buttress(x, FZ, 1);
     for (const x of [-5.3, -3.5, -1.7, 0.1, 1.9, 3.7, 5.3]) buttress(x, BZ, -1);
@@ -131,8 +133,9 @@ export default {
     // door with steps
     const DZ = TZ + TW / 2;
     panel(1.4, 2.5, 0.12, TRIM, { x: TOWX, y: 0.3, z: DZ });
-    panel(1.05, 2.15, 0.16, C.wood, { x: TOWX, y: 0.3, z: DZ });
-    k.box(0.05, 1.6, 0.1, 0x6e5845, { x: TOWX, y: 0.3, z: DZ + 0.14 });
+    panel(1.05, 2.15, 0.16, 0x3d3a38, { x: TOWX, y: 0.3, z: DZ, shadow: false });
+    k.box(0.5, 1.75, 0.06, C.wood, { x: TOWX - 0.27, y: 0.3, z: DZ + 0.17 });
+    k.box(0.5, 1.75, 0.06, C.wood, { x: TOWX + 0.52 + 0.03, y: 0.3, z: DZ + 0.17 + 0.25, ry: -Math.PI / 2 + 0.25 });
     k.box(1.8, 0.15, 0.9, C.stone, { x: TOWX, z: DZ + 0.45 });
     k.box(1.6, 0.3, 0.5, C.stone, { x: TOWX, z: DZ + 0.25 });
     lancet({ x: TOWX, y: 4.9, z: DZ }, 0.4, 1.3);
@@ -164,6 +167,18 @@ export default {
     k.box(23, 0.06, 11.5 - PZ0, C.path, { x: 0, z: (PZ0 + 11.5) / 2 });
     for (let x = -10; x <= 10; x += 2.5) k.box(0.12, 0.07, 11.5 - PZ0 - 0.2, 0xd6cdbd, { x, z: (PZ0 + 11.5) / 2, shadow: false });
     k.box(23, 0.08, 0.3, C.stone, { x: 0, z: PZ0 + 0.15 });
+    for (const z of [7.2, 9.4, 11.25]) k.box(23, 0.075, 0.22, 0xc49b85, { x: 0, z, shadow: false });
+    // planters with flowers
+    for (const x of [-9.0, 8.4]) {
+      k.box(1.4, 0.45, 1.4, C.stone, { x, z: 8.3 });
+      k.box(1.2, 0.1, 1.2, 0x7a6a55, { x, y: 0.45, z: 8.3 });
+      for (const [dx, dz, c] of [[-0.3, -0.3, 0xc9a24a], [0.3, -0.2, 0xd8a7a0], [0, 0.3, 0xe6dcc6], [-0.35, 0.3, 0xc58a8a], [0.35, 0.35, 0xc9a24a]]) {
+        k.sphere(0.2, c, { x: x + dx, y: 0.62, z: 8.3 + dz, seg: 6 });
+      }
+    }
+    // path around the apse to the back lawn
+    k.box(0.9, 0.06, 12.4, C.path, { x: 8.75, z: -0.8 });
+    k.box(8.3, 0.06, 0.9, C.path, { x: 4.6, z: -7.0 });
     k.box(1.5, 0.06, PZ0 - DZ - 0.9, C.path, { x: TOWX, z: (PZ0 + DZ + 0.9) / 2 });
     const shrub = (x, z, s = 0.45) => {
       const m = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), k.mat(C.treeDark));
@@ -183,7 +198,7 @@ export default {
     bigTree(-8.6, -8.8, 1.6, C.tree);
     bigTree(8.4, -8.4, 1.75, C.treeDark);
     bigTree(1.6, -9.3, 1.2, C.tree);
-    bigTree(9.4, 2.4, 1.2, C.tree);
+    bigTree(9.6, 3.4, 1.05, C.tree);
     bigTree(-9.6, 3.6, 1.05, C.treeGold);
     // lamp posts and benches
     for (const x of [-7.2, -1.4, 6.4, 10.6]) {
@@ -198,6 +213,7 @@ export default {
     };
     bench(1.0, PZ0 + 0.75);
     bench(3.6, PZ0 + 0.75);
+    bench(5.0, -8.0);
     // people
     const SKIN = [0xe0b896, 0xc49a74, 0x8d6448, 0xf0cfb0];
     const person = (x, z, color, o = {}) => {
@@ -224,6 +240,7 @@ export default {
     person(TOWX + 1.0, DZ + 2.3, 0x9a8a6a, { skin: 0, ry: -0.9 });
     person(TOWX + 1.4, DZ + 1.7, 0xb59aa6, { dress: true, skin: 1, ry: -1.2 });
     person(1.3, PZ0 + 0.85, 0x7d8f6a, { sit: true, skin: 2, ry: Math.PI });
+    person(4.75, -7.92, 0xa58a8f, { sit: true, skin: 3 });
     // walkers crossing Ho Plaza
     const walkers = [
       [-6, 8.2, 0.55, C.cornellRed, 0], [3, 8.4, 0.5, 0x6c7f95, 1], [-1, 9.8, -0.45, 0x8f7a63, 2],
