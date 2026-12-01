@@ -67,6 +67,19 @@ export default {
     for (const [dx, dz] of off) player(FX + dx, scrim + dz, C.cornellRed, C.white);
     for (const [dx, dz] of def) player(FX + dx, scrim + dz, C.white, C.slate);
     player(FX + 0.15, scrim - 1.1, C.black, C.white);
+    // the football: a lazy spiral from the quarterback to the far receiver
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), k.mat(C.wood));
+    ball.scale.set(1, 1, 1.7);
+    k.place(ball, { x: FX, y: 0.4, z: scrim - 0.6 });
+    const b0 = new THREE.Vector3(FX, 0.4, scrim - 0.6), b1 = new THREE.Vector3(FX + 2.9, 0.35, scrim + 3.2);
+    k.tick((t) => {
+      const u = (t % 4) / 3;
+      if (u > 1) { ball.position.copy(b0); return; }
+      ball.position.lerpVectors(b0, b1, u);
+      ball.position.y += Math.sin(u * Math.PI) * 1.6;
+      ball.lookAt(b1.x, b0.y + Math.cos(u * Math.PI) * 1.6, b1.z);
+    });
+    player(FX + 2.9, scrim + 3.35, C.cornellRed, C.white);
     // Sideline team benches (west side) with a few players.
     for (const s of [-1, 1]) {
       const bx = FX + FW / 2 + 0.55;
@@ -170,11 +183,12 @@ export default {
     // ---------- Scoreboard (south end) ----------
     const SZ = -10.7;
     for (const s of [-1, 1]) k.box(0.3, 3.2, 0.3, C.granite, { x: FX + s * 1.9, z: SZ });
-    k.box(5.6, 2.5, 0.4, C.black, { x: FX, y: 3.0, z: SZ });
+    k.box(5.6, 2.5, 0.4, C.granite, { x: FX, y: 3.0, z: SZ });
+    k.box(5.3, 2.2, 0.04, C.black, { x: FX, y: 3.15, z: SZ + 0.2, shadow: false });
     k.box(5.8, 0.35, 0.5, C.cornellRed, { x: FX, y: 5.5, z: SZ });
-    k.box(3.4, 1.6, 0.05, C.window, { x: FX - 0.7, y: 3.4, z: SZ + 0.22, shadow: false });
-    for (let r = 0; r < 3; r++) k.box(1.0, 0.36, 0.05, 0x3b4650, { x: FX + 1.85, y: 3.4 + r * 0.56, z: SZ + 0.22, shadow: false });
-    k.box(0.4, 0.14, 0.06, C.cornellRed, { x: FX + 1.85, y: 5.0, z: SZ + 0.23, shadow: false });
+    k.box(3.4, 1.6, 0.05, C.window, { x: FX - 0.7, y: 3.4, z: SZ + 0.24, shadow: false });
+    for (let r = 0; r < 3; r++) k.box(1.0, 0.36, 0.05, 0x3b4650, { x: FX + 1.85, y: 3.4 + r * 0.56, z: SZ + 0.24, shadow: false });
+    k.box(0.4, 0.14, 0.06, C.cornellRed, { x: FX + 1.85, y: 5.0, z: SZ + 0.25, shadow: false });
 
     // ---------- West side: low bleachers, lamps ----------
     const BX = 8.4;
@@ -194,10 +208,10 @@ export default {
     }
 
     // ---------- Light towers ----------
-    for (const [x, z] of [[11, -9], [11, 9], [-10.6, -4.5], [-10.6, 4.5]]) {
-      k.cyl(0.1, 0.16, 12, C.granite, { x, z, seg: 8 });
-      const head = k.sub({ x, y: 12, z });
-      head.lookAt(FX, 12, 0);
+    for (const [x, z] of [[11.1, -6.6], [11.1, 6.6], [-10.6, -4.5], [-10.6, 4.5]]) {
+      k.cyl(0.1, 0.16, 9.5, C.granite, { x, z, seg: 8 });
+      const head = k.sub({ x, y: 9.5, z });
+      head.lookAt(FX, 9.5, 0);
       k.box(1.5, 0.9, 0.18, C.stone, { parent: head });
       for (let a = 0; a < 2; a++) for (let b = 0; b < 3; b++) k.box(0.36, 0.3, 0.05, C.cream, { parent: head, x: -0.48 + b * 0.48, y: 0.12 + a * 0.4, z: 0.1, shadow: false });
     }
