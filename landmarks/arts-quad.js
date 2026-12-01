@@ -16,21 +16,21 @@ export default {
 
     // ---- paths ----
     let py = 0;
-    const path = (x1, z1, x2, z2, w = 0.8) => {
+    const path = (x1, z1, x2, z2, w = 0.8, color = C.path) => {
       const dx = x2 - x1, dz = z2 - z1, L = Math.hypot(dx, dz);
       py += 0.003;
-      return k.box(L, 0.03 + py, w, C.path, { x: (x1 + x2) / 2, z: (z1 + z2) / 2, ry: -Math.atan2(dz, dx), shadow: false });
+      return k.box(L, 0.03 + py, w, color, { x: (x1 + x2) / 2, z: (z1 + z2) / 2, ry: -Math.atan2(dz, dx), shadow: false });
     };
     path(-6.4, -5.6, 10.9, 10.3, 0.7);      // the two diagonals
     path(-6.4, 10.8, 10.9, -5.1, 0.7);
     path(-6.6, CZ, 11.45, CZ, 0.85);         // walk from Sibley's door to the south end
     path(-6.9, -6.9, 11.45, -6.9, 0.9);      // walk along Goldwin Smith
     path(-6.9, -6.9, -6.9, 11.45, 0.9);      // walk along Sibley
-    path(CX, -5.8, CX, 10.0, 1.0);          // the statue-to-statue walk
-    k.cyl(1.25, 1.25, 0.07, C.path, { x: CX, z: CZ, seg: 20, shadow: false });
+    path(CX, -5.8, CX, 10.0, 1.0, C.concrete); // the statue-to-statue walk
+    k.cyl(1.25, 1.25, 0.07, C.concrete, { x: CX, z: CZ, seg: 20, shadow: false });
 
     // red and white footprints meeting in the middle
-    const foot = (x, z, color) => k.box(0.09, 0.012, 0.16, color, { x, y: 0.1, z, shadow: false });
+    const foot = (x, z, color) => k.box(0.11, 0.012, 0.19, color, { x, y: 0.1, z, shadow: false });
     for (let i = 0; i < 12; i++) {
       const s = i % 2 ? 0.13 : -0.13;
       foot(CX + s, 9.4 - i * 0.55, C.cornellRed);
@@ -74,7 +74,9 @@ export default {
     k.box(4.2, 5.0, 3.8, C.stone, { x: sx + 0.4, z: CZ });
     k.box(4.4, 0.25, 4.0, C.limestone, { x: sx + 0.4, y: 5.0, z: CZ });
     k.windows({ x: sx + 0.4, z: CZ, w: 4.2, d: 3.8, face: 'right', rows: 1, cols: 3, ww: 0.5, wh: 1.0, y0: 1.9 });
-    k.box(0.12, 1.3, 1.0, C.window, { x: sx + 2.5, z: CZ, shadow: false });     // door
+    k.box(0.12, 1.3, 1.0, C.window, { x: sx + 2.5, y: 0.3, z: CZ, shadow: false });     // door
+    k.box(0.8, 0.15, 1.8, C.limestone, { x: sx + 2.9, z: CZ });
+    k.box(0.4, 0.3, 1.8, C.limestone, { x: sx + 2.7, z: CZ });
     for (const dz of [-1.1, 0, 1.1]) k.cyl(0.24, 0.24, 0.1, C.window, { x: sx + 2.53, y: 4.25, z: CZ + dz, rz: Math.PI / 2, seg: 10, shadow: false });
     k.cyl(1.55, 1.6, 1.0, C.white, { x: sx + 0.4, y: 5.25, z: CZ, seg: 24 });  // drum
     for (let i = 0; i < 6; i++) {                                                // drum oculi
@@ -178,6 +180,17 @@ export default {
     person(-6.9, -2.4, 0, false); person(0.8, -6.9, Math.PI / 2, false);
     // a statue visitor at Ezra
     person(CX + 0.9, 9.3, Math.PI, false);
+
+    // clipped yews behind Ezra, on the Stone Row side
+    for (const dx of [-2.1, -1.5, 1.5, 2.1]) k.sphere(0.4, C.treeDark, { x: CX + dx, y: 0.3, z: 11.0, seg: 7 });
+    // a student crossing the quad on the walk along Goldwin Smith
+    const walker = person(0, -6.9, Math.PI / 2, false);
+    k.tick((t) => {
+      const u = (t * 0.06) % 2, f = u < 1 ? u : 2 - u;
+      walker.position.x = -5.6 + f * 16.4;
+      walker.rotation.y = u < 1 ? Math.PI / 2 : -Math.PI / 2;
+      walker.position.y = Math.abs(Math.sin(t * 6)) * 0.03;
+    });
 
     // frisbee game
     const fa = new THREE.Vector3(5.7, 0.7, 8.2), fb = new THREE.Vector3(8.8, 0.7, 3.9);
