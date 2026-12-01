@@ -28,12 +28,14 @@ export default {
         for (const s of [-1, 1]) k.box(0.22, 0.01, 0.1, C.white, { x: FX + s * (FW / 2 - 1.1), z, y: lineY - 0.01, shadow: false });
       }
     }
-    // hash marks
-    for (let yd = 1; yd < 100; yd++) {
-      if (yd % 5 === 0) continue;
-      const z = -50 * YD + yd * YD;
-      for (const s of [-1, 1]) k.box(0.14, 0.01, 0.025, C.white, { x: FX + s * 0.42, z, y: lineY - 0.01, shadow: false });
-    }
+    // hash marks, one instanced mesh
+    const hashes = [];
+    for (let yd = 1; yd < 100; yd++) if (yd % 5) for (const sx of [-1, 1]) hashes.push([FX + sx * 0.42, -50 * YD + yd * YD]);
+    const hm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.01, 0.025), k.mat(C.white), hashes.length);
+    const mtx = new THREE.Matrix4();
+    hashes.forEach(([x, z], i) => hm.setMatrixAt(i, mtx.makeTranslation(x, lineY - 0.005, z)));
+    hm.userData.noShadow = true;
+    k.place(hm);
     // Midfield C, outlined in white, opening toward the camera side.
     const ring = (r0, r1, gap, color, y) => {
       const g = new THREE.RingGeometry(r0, r1, 28, 1, gap, Math.PI * 2 - 2 * gap);
@@ -144,7 +146,7 @@ export default {
     const crowd = [];
     const shirt = [C.cornellRed, C.cornellRed, C.cornellRed, C.white, C.white, C.stone, C.slate, C.cream];
     const skin = [0xe0bfa0, 0xc89a78, 0x9a6e50, 0xedd2b6];
-    for (let n = 0; n < 70; n++) {
+    for (let n = 0; n < 120; n++) {
       const i = 1 + Math.floor(rnd() * (ROWS - 1));
       const r = R0 + i * RD + 0.36;
       const fmax = Math.min(0.96, Math.asin(Math.min(0.99, 10.6 / r)) / TH);
@@ -166,7 +168,7 @@ export default {
     // ---------- Schoellkopf Memorial Hall (north end) ----------
     const HZ = 10.55, HX = FX + 0.2, HW = 7, HD = 1.7, HH = 2.8;
     k.box(HW, HH, HD, C.stone, { x: HX, z: HZ });
-    k.roof(HW, HD + 0.2, 1.1, C.slate, { x: HX, y: HH, z: HZ });
+    k.roof(HW - 1.6, HD + 0.2, 1.1, C.slate, { x: HX, y: HH, z: HZ });
     k.windows({ x: HX, z: HZ, w: HW, d: HD, face: 'back', rows: 2, cols: 8, ww: 0.32, wh: 0.55, gapY: 1.05, y0: 0.5 });
     k.windows({ x: HX, z: HZ, w: HW, d: HD, face: 'front', rows: 2, cols: 8, ww: 0.32, wh: 0.55, gapY: 1.05, y0: 0.5 });
     for (const s of [-1, 1]) {
@@ -208,7 +210,7 @@ export default {
     }
 
     // ---------- Light towers ----------
-    for (const [x, z] of [[11.1, -6.6], [11.1, 6.6], [-10.6, -4.5], [-10.6, 4.5]]) {
+    for (const [x, z] of [[10.7, -6.6], [10.7, 6.6], [-10.6, -4.5], [-10.6, 4.5]]) {
       k.cyl(0.1, 0.16, 9.5, C.granite, { x, z, seg: 8 });
       const head = k.sub({ x, y: 9.5, z });
       head.lookAt(FX, 9.5, 0);
@@ -239,8 +241,8 @@ export default {
     });
 
     // ---------- Trees (Cascadilla gorge side and corners) ----------
-    for (const [x, z, s, kind] of [[-2.4, -10.7, 0.75], [8.8, -10.6, 0.8], [10.6, -11, 0.6, 'pine'],
-      [9.6, 10.6, 0.8], [-10.5, 10.6, 0.7, 'pine'], [-10.5, -10.6, 0.7, 'pine'], [-4, -11, 0.6]]) {
+    for (const [x, z, s, kind] of [[-2.4, -10.2, 0.75], [8.8, -10.05, 0.8], [10.6, -10.7, 0.6, 'pine'],
+      [9.4, 10.1, 0.8], [-10.5, 10.6, 0.7, 'pine'], [-10.5, -10.6, 0.7, 'pine'], [-4, -10.5, 0.6]]) {
       k.tree(x, z, { s, kind, color: kind ? C.treeDark : C.tree });
     }
   },
