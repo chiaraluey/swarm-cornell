@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cornell, in miniature — built by 12 agents at once</title>
+<meta name="description" content="A tiny 3D Cornell, built by 12 AI agents working at the same time. Each one made one plot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<header id="title">
+  <h1>Cornell, in miniature</h1>
+  <p>Built by twelve AI agents working at the same time. Each one made one plot.</p>
+</header>
+<div id="labels"></div>
+<footer id="status">
+  <span id="clock"></span>
+  <span id="count"></span>
+</footer>
+<aside id="hint">Drag to turn. Scroll to zoom. Click a plot to visit it.</aside>
+<script type="module" src="main.js"></script>
+</body>
+</html>
