@@ -154,7 +154,7 @@ export default {
     person(-3.2, rim(-3.5, -1) - 1.3, C.slate, { y: TOP + 0.3 });
     person(-3.8, rim(-3.5, -1) - 1.3, C.brick, { y: TOP + 0.3 });
     person(9.5, zc(9.5) + 1.9, C.treeDark, { y: BOT + 0.35, ry: -1.2, pack: C.gold });
-    person(-6, zc(-6) - 2.2, C.cornellRed, { y: UP + 0.06, ry: 2 });
+    person(-8, zc(-8) + 1.6, C.cornellRed, { y: UP + 0.6, ry: 2 });
     // Stone wall along the rim at the south end of the bridge.
     for (let x = BX + 1.6; x < BX + 6; x += 1.1) k.box(1, 0.35, 0.3, C.limestone, { x, y: TOP + 0.3, z: rim(x, -1) - 0.4 });
     person(BX - 1.6, Z1 + 2.5, C.cream, { y: TOP + 0.3, pack: C.cornellRed });
