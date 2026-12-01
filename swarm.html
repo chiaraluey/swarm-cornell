@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cornell, in a million particles</title>
+<meta name="description" content="A million particles assemble each Cornell landmark that 12 AI agents built in parallel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="swarm.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud tl"><span class="mono">CORNELL</span><span class="mono dim">IN A MILLION PARTICLES</span></div>
+<div class="hud tr mono"><span id="count">0</span> particles<br><span class="dim">12 agents · 1 campus</span></div>
+<div class="hud bl">
+  <div id="kicker" class="mono"></div>
+  <div id="name"></div>
+  <div id="credit" class="mono dim"></div>
+</div>
+<div class="hud br mono dim" id="hint">move to disturb · click to skip</div>
+<div id="intro"><em>Twelve agents built Cornell.</em><span class="mono dim">Watch it assemble.</span></div>
+<div id="cursor"></div>
+<div class="grain"></div>
+<script type="module" src="swarm.js"></script>
+</body>
+</html>

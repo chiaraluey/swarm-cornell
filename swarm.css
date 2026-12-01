@@ -1,0 +1,20 @@
+html, body { margin: 0; height: 100%; background: #050506; overflow: hidden; color: #efe9df; cursor: crosshair; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.mono { font: 400 11px/1.7 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .22em; text-transform: uppercase; }
+.dim { color: #8a847a; }
+.hud { position: fixed; z-index: 2; pointer-events: none; }
+.tl { top: 28px; left: 32px; display: flex; flex-direction: column; }
+.tr { top: 28px; right: 32px; text-align: right; }
+#count { color: #efe9df; font-variant-numeric: tabular-nums; }
+.bl { left: 32px; bottom: 30px; }
+.br { right: 32px; bottom: 32px; }
+#kicker { color: #c8423a; }
+#name { font: italic 400 clamp(30px, 4.2vw, 60px)/1.05 "Libre Caslon Text", Georgia, serif; letter-spacing: -.01em; margin: 6px 0 10px; white-space: nowrap; }
+#name span { display: inline-block; will-change: transform, opacity, filter; }
+#intro { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; pointer-events: none; z-index: 2; opacity: 0; }
+#intro em { font: italic 400 clamp(30px, 4.4vw, 64px) "Libre Caslon Text", Georgia, serif; }
+#cursor { position: fixed; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 1px solid #efe9df; border-radius: 50%; opacity: 0; z-index: 3; pointer-events: none; }
+.grain { position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,.55) 100%); }
+body.capture #hint { display: none; }
+@media (max-width: 640px) { .tr { display: none; } #name { white-space: normal; } }
