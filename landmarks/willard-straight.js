@@ -128,7 +128,84 @@ export default {
     k.windows({ x: -9.5, y: P, z: -1, w: 3, d: 4.8, face: 'left', rows: 1, cols: 3, ww: 0.5, wh: 1.2, y0: 1.2 });
     arch(-9.5, P + 1.6, 1.4, 0, 0.9, 1.6);
 
-    // ---- terrace over the slope
-    k.box(13, 0.1, 2.5, C.stone, { x: MX, y: P, z: 3.25 });
+    // ---- little people, lamps, benches
+    const SKIN = 0xd9b99b, CLOTHES = [C.cornellRed, C.slate, C.cream, C.treeDark, C.wood, C.white, C.gold, C.granite];
+    const person = (x, y, z, i, o = {}) => {
+      const g = k.sub({ x, y, z, ry: o.ry || 0, parent: o.parent });
+      if (!o.sit) k.cyl(0.08, 0.09, 0.32, C.black, { parent: g, seg: 6 });
+      k.cyl(0.11, 0.14, 0.34, CLOTHES[i % CLOTHES.length], { parent: g, y: o.sit ? 0.12 : 0.32, seg: 7 });
+      k.sphere(0.1, SKIN, { parent: g, y: (o.sit ? 0.12 : 0.32) + 0.44, seg: 8 });
+      return g;
+    };
+    const lamp = (x, y, z) => {
+      k.cyl(0.04, 0.06, 1.5, C.black, { x, y, z, seg: 6 });
+      k.sphere(0.13, C.cream, { x, y: y + 1.6, z, seg: 8 });
+    };
+    const bench = (x, y, z, ry = 0) => {
+      const g = k.sub({ x, y, z, ry });
+      k.box(0.9, 0.06, 0.3, C.wood, { parent: g, y: 0.22 });
+      k.box(0.9, 0.25, 0.05, C.wood, { parent: g, y: 0.28, z: -0.14 });
+      for (const e of [-0.38, 0.38]) k.box(0.05, 0.22, 0.28, C.black, { parent: g, x: e });
+      return g;
+    };
+
+    // ---- terrace over the slope: paving, parapet with flowers, cafe umbrellas
+    const TZ0 = FZ, TZ1 = 4.5;
+    k.box(MW, 0.1, TZ1 - TZ0, C.stone, { x: MX, y: P, z: (TZ0 + TZ1) / 2 });
+    k.box(MW, 0.5, 0.25, WALL, { x: MX, y: P, z: TZ1 - 0.125 });
+    k.box(MW + 0.1, 0.06, 0.32, TRIM, { x: MX, y: P + 0.5, z: TZ1 - 0.125 });
+    k.box(0.25, 0.5, TZ1 - TZ0, WALL, { x: MX + MW / 2 - 0.125, y: P, z: (TZ0 + TZ1) / 2 });
+    k.box(P + 0.5, P + 0.5, 0.1, WALL, { x: MX, y: 0, z: TZ1 + 0.06 }).scale.set(MW / (P + 0.5), 1, 1);
+    for (let i = 0; i < 6; i++) {
+      const x = MX - 5.5 + i * 2.2;
+      k.box(0.7, 0.18, 0.22, C.wood, { x, y: P + 0.56, z: TZ1 - 0.125 });
+      for (let j = 0; j < 3; j++) k.sphere(0.1, [C.cornellRed, C.treeGold, C.white][(i + j) % 3], { x: x - 0.22 + j * 0.22, y: P + 0.8, z: TZ1 - 0.125, seg: 6 });
+    }
+    const UMB = [C.tree, C.treeAutumn];
+    [[-6.2, 3.3], [-3.6, 3.4], [-1.0, 3.3], [1.6, 3.4]].forEach(([x, z], i) => {
+      k.cyl(0.32, 0.32, 0.05, C.white, { x, y: P + 0.48, z, seg: 10 });
+      k.cyl(0.04, 0.04, 0.48, C.black, { x, y: P + 0.05, z, seg: 5 });
+      k.cyl(0.025, 0.025, 1.5, C.white, { x, y: P + 0.5, z, seg: 5 });
+      k.cone(0.85, 0.35, UMB[i % 2], { x, y: P + 1.75, z, seg: 8 });
+      person(x - 0.45, P + 0.1, z, i, { sit: true, ry: Math.PI / 2 });
+      person(x + 0.45, P + 0.1, z, i + 3, { sit: true, ry: -Math.PI / 2 });
+    });
+
+    // ---- the lawn: a path across the slope, one straight down, lamps and strollers
+    const pathY = 8.4;
+    k.box(23.9, 0.06, 1.0, C.path, { y: lawnY(pathY) + 0.01, z: pathY, rx: SLOPE });
+    k.box(1.0, 0.06, 7.1, C.path, { x: -10.6, y: lawnY(8) + 0.02, z: 8, rx: SLOPE });
+    for (let i = 0; i < 4; i++) k.box(1.2, 0.12, 0.3, C.stone, { x: -10.6, y: P - 0.12 * (i + 1), z: TZ1 + 0.15 + i * 0.3 });
+    [-6, 0, 6].forEach((x) => lamp(x, lawnY(pathY - 0.75), pathY - 0.75));
+    bench(-3, lawnY(pathY - 0.85), pathY - 0.85, Math.PI);
+    bench(3, lawnY(pathY - 0.85), pathY - 0.85, Math.PI);
+    person(3.2, lawnY(pathY - 0.95) + 0.1, pathY - 0.95, 2, { sit: true });
+    const walkers = [0, 1, 2, 3].map((i) => ({ g: person(0, lawnY(pathY), pathY + (i % 2 ? 0.2 : -0.2), i + 4), x0: -7 + i * 4.5, sp: 0.18 + i * 0.05, dir: i % 2 ? -1 : 1 }));
+    k.tick((t) => walkers.forEach((w) => {
+      const x = ((w.x0 + 11 + w.dir * t * w.sp * 3) % 22 + 22) % 22 - 11;
+      w.g.position.x = x; w.g.rotation.y = w.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    }));
+    // picnic blanket with two students, tipped to the slope
+    k.box(1.3, 0.03, 0.9, C.cream, { x: -4, y: lawnY(10.4) + 0.02, z: 10.4, rx: SLOPE, ry: 0.3 });
+    person(-4.3, lawnY(10.3) + 0.05, 10.3, 0, { sit: true, ry: Math.PI });
+    person(-3.6, lawnY(10.5) + 0.05, 10.5, 6, { sit: true, ry: Math.PI + 0.4 });
+    // trees on the slope
+    k.tree(9.6, 8.8, { s: 1.15, kind: 'pine', color: C.treeDark, y: lawnY(8.8) - 0.1 });
+    k.tree(7.2, 10.6, { s: 0.85, color: C.tree, y: lawnY(10.6) - 0.1 });
+    k.tree(-7.6, 10.4, { s: 1.0, color: C.tree, y: lawnY(10.4) - 0.1 });
+    k.tree(0.8, 10.8, { s: 0.7, color: C.treeGold, y: lawnY(10.8) - 0.1 });
+    k.tree(10.2, 3.2, { s: 0.9, color: C.tree, y: P - 0.05 });
+
+    // ---- Ho Plaza: lamps, benches, students heading in, trees
+    [[1, -10.4], [10.6, -10.6], [-1.4, -6.2]].forEach(([x, z]) => lamp(x, P, z));
+    bench(4, P, -10.8);
+    bench(-2.6, P, -8.5, Math.PI / 2);
+    [[6.6, -10.2, 0], [8.4, -10.6, 1], [5.2, -9.0, 2], [3.2, -8.4, 5], [9.6, -8.4, 3], [-2.5, -9.2, 6]].forEach(([x, z, i]) =>
+      person(x, P + 0.04, z, i, { ry: Math.atan2(EX - x, BZ - z) }));
+    person(4.1, P + 0.1, -10.8, 4, { sit: true, ry: Math.PI });
+    k.tree(-7.5, -8.5, { s: 1.2, y: P });
+    k.tree(-10, -4.8, { s: 0.9, color: C.treeDark, y: P });
+    k.tree(-4.6, -10.2, { s: 0.8, color: C.treeAutumn, y: P });
+    k.tree(10.4, -6.6, { s: 0.75, y: P });
   },
 };
