@@ -99,6 +99,9 @@ export default {
     for (let z = 5.0; z >= -5.0; z -= 0.25) gs.lineTo(z, gTop(z));
     const gg = new THREE.ExtrudeGeometry(gs, { depth: 0.06, bevelEnabled: false }); gg.rotateY(Math.PI / 2);
     k.place(new THREE.Mesh(gg, k.mat(C.glass)), { x: X1 + 0.01, shadow: false });
+    k.place(new THREE.Mesh(gg, k.mat(C.glass)), { x: X0 - 0.07, shadow: false });
+    for (let z = -4.5; z <= 4.51; z += 0.75) { const h = gTop(z) - 6.4; if (h > 0) B(C.window, 0.06, h, 0.05, X0 - 0.09, 6.4, z); }
+    { let a = 0; while (a < 5 && gTop(a) > 6.25) a += 0.05; B(C.window, 0.06, 0.05, a * 2, X0 - 0.1, 6.2, 0); }
     for (let z = -4.5; z <= 4.51; z += 0.75) { const h = gTop(z) - 3.45; B(C.window, 0.06, h, 0.05, X1 + 0.07, 3.45, z); }
     for (const y of [4.3, 5.2, 6.2]) {
       let a = 0; while (a < 5 && gTop(a) > y + 0.05) a += 0.05;
