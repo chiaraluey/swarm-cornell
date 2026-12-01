@@ -159,5 +159,95 @@ export default {
     k.cyl(0, 1.24, 0.25, SLATE_A, { x: TOWX, y: SY + 1.6, z: TZ, seg: 8, ry: Math.PI / 8, shadow: false });
     k.cyl(0.03, 0.03, 0.9, C.granite, { x: TOWX, y: SY + 5.4, z: TZ, seg: 5 });
     k.box(0.4, 0.05, 0.05, C.granite, { x: TOWX, y: SY + 5.95, z: TZ });
+    // ---- Ho Plaza and grounds ----
+    const PZ0 = 5.4;
+    k.box(23, 0.06, 11.5 - PZ0, C.path, { x: 0, z: (PZ0 + 11.5) / 2 });
+    for (let x = -10; x <= 10; x += 2.5) k.box(0.12, 0.07, 11.5 - PZ0 - 0.2, 0xd6cdbd, { x, z: (PZ0 + 11.5) / 2, shadow: false });
+    k.box(23, 0.08, 0.3, C.stone, { x: 0, z: PZ0 + 0.15 });
+    k.box(1.5, 0.06, PZ0 - DZ - 0.9, C.path, { x: TOWX, z: (PZ0 + DZ + 0.9) / 2 });
+    const shrub = (x, z, s = 0.45) => {
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), k.mat(C.treeDark));
+      k.place(m, { x, y: s * 0.7, z, ry: x * 3 });
+    };
+    for (const x of [-3.3, -2.5, -0.1, 0.7, 4.0, 4.9]) shrub(x, FZ + 0.55);
+    for (const x of [TOWX - 1.2, TOWX + 1.25]) shrub(x, DZ + 0.4, 0.4);
+    for (const dx of [-2.05, 2.05]) shrub(TX + dx, TF - 0.6, 0.5);
+    const bigTree = (x, z, s, color) => {
+      k.cyl(0.16 * s, 0.24 * s, 2.6 * s, C.trunk, { x, z, seg: 6 });
+      const leaf = k.mat(color);
+      for (const [dx, dy, dz, r] of [[0, 3.3, 0, 1.05], [0.65, 2.7, 0.3, 0.8], [-0.55, 2.8, -0.35, 0.85], [0.1, 2.6, -0.7, 0.7]]) {
+        const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 0), leaf);
+        k.place(m, { x: x + dx * s, y: dy * s, z: z + dz * s, rx: x + dx, ry: z + dy });
+      }
+    };
+    bigTree(-8.6, -8.8, 1.6, C.tree);
+    bigTree(8.4, -8.4, 1.75, C.treeDark);
+    bigTree(1.6, -9.3, 1.2, C.tree);
+    bigTree(9.4, 2.4, 1.2, C.tree);
+    bigTree(-9.6, 3.6, 1.05, C.treeGold);
+    // lamp posts and benches
+    for (const x of [-7.2, -1.4, 6.4, 10.6]) {
+      k.cyl(0.06, 0.08, 2.1, C.black, { x, z: PZ0 + 0.5, seg: 6 });
+      k.box(0.26, 0.34, 0.26, C.cream, { x, y: 2.1, z: PZ0 + 0.5 });
+      k.pyramid(0.36, 0.36, 0.22, C.black, { x, y: 2.44, z: PZ0 + 0.5 });
+    }
+    const bench = (x, z) => {
+      k.box(1.3, 0.08, 0.4, C.wood, { x, y: 0.3, z });
+      k.box(1.3, 0.3, 0.06, C.wood, { x, y: 0.42, z: z - 0.2 });
+      for (const dx of [-0.55, 0.55]) k.box(0.06, 0.3, 0.36, C.black, { x: x + dx, z });
+    };
+    bench(1.0, PZ0 + 0.75);
+    bench(3.6, PZ0 + 0.75);
+    // people
+    const SKIN = [0xe0b896, 0xc49a74, 0x8d6448, 0xf0cfb0];
+    const person = (x, z, color, o = {}) => {
+      const g = k.sub({ x, z, y: o.y || 0, ry: o.ry || 0 });
+      if (o.sit) {
+        k.box(0.2, 0.1, 0.3, 0x4a4f5a, { y: 0.38, z: 0.08, parent: g });
+        k.cyl(0.11, 0.13, 0.36, color, { y: 0.4, parent: g, seg: 7 });
+        k.sphere(0.1, SKIN[o.skin || 0], { y: 0.88, parent: g, seg: 8 });
+      } else if (o.dress) {
+        k.cyl(0.07, 0.24, 0.5, color, { parent: g, seg: 8 });
+        k.cyl(0.08, 0.08, 0.2, color, { y: 0.48, parent: g, seg: 7 });
+        k.sphere(0.1, SKIN[o.skin || 0], { y: 0.76, parent: g, seg: 8 });
+      } else {
+        k.box(0.18, 0.34, 0.12, o.legs ?? 0x4a4f5a, { parent: g });
+        k.cyl(0.1, 0.12, 0.34, color, { y: 0.33, parent: g, seg: 7 });
+        k.sphere(0.1, SKIN[o.skin || 0], { y: 0.77, parent: g, seg: 8 });
+      }
+      return g;
+    };
+    // a wedding party leaving the chapel
+    person(TOWX - 0.22, DZ + 1.25, C.white, { dress: true, skin: 3 });
+    person(TOWX + 0.22, DZ + 1.25, C.black, { legs: C.black, skin: 1 });
+    person(TOWX - 1.1, DZ + 2.1, 0x8aa0b4, { dress: true, skin: 2, ry: 0.8 });
+    person(TOWX + 1.0, DZ + 2.3, 0x9a8a6a, { skin: 0, ry: -0.9 });
+    person(TOWX + 1.4, DZ + 1.7, 0xb59aa6, { dress: true, skin: 1, ry: -1.2 });
+    person(1.3, PZ0 + 0.85, 0x7d8f6a, { sit: true, skin: 2, ry: Math.PI });
+    // walkers crossing Ho Plaza
+    const walkers = [
+      [-6, 8.2, 0.55, C.cornellRed, 0], [3, 8.4, 0.5, 0x6c7f95, 1], [-1, 9.8, -0.45, 0x8f7a63, 2],
+      [7, 10.6, -0.6, 0x5f6b5a, 3], [-9, 10.7, -0.5, 0xa98f72, 1],
+    ].map(([x0, z, v, c, sk]) => ({ g: person(x0, z, c, { skin: sk, ry: v > 0 ? Math.PI / 2 : -Math.PI / 2 }), x0, v }));
+    // two birds circling the spire
+    const birds = [0, Math.PI].map((a0) => {
+      const g = k.sub({ x: TOWX, y: SY + 3, z: TZ });
+      const w1 = k.box(0.3, 0.03, 0.1, C.granite, { x: 0.15, parent: g, shadow: false });
+      const w2 = k.box(0.3, 0.03, 0.1, C.granite, { x: -0.15, parent: g, shadow: false });
+      return { g, w1, w2, a0 };
+    });
+    k.tick((t) => {
+      for (const w of walkers) {
+        w.g.position.x = ((w.x0 + t * w.v + 10.8) % 21.6 + 21.6) % 21.6 - 10.8;
+        w.g.position.y = Math.abs(Math.sin(t * 6 + w.x0)) * 0.03;
+      }
+      for (const b of birds) {
+        const a = b.a0 + t * 0.35;
+        b.g.position.set(TOWX + Math.cos(a) * 3.2, SY + 3 + Math.sin(t * 0.8 + b.a0) * 0.4, TZ + Math.sin(a) * 3.2);
+        b.g.rotation.y = -a;
+        const f = Math.sin(t * 5 + b.a0) * 0.4;
+        b.w1.rotation.z = f; b.w2.rotation.z = -f;
+      }
+    });
   },
 };
