@@ -138,19 +138,19 @@ export default {
     const TX = 5.0, TZ = 1.1, TW = 2.8, R = TW / 2;
     k.box(3.2, 3.7, 3.2, stone, { x: TX, y: -3, z: TZ });
     k.box(3.3, 0.18, 3.3, trim, { x: TX, y: 0.55, z: TZ });
-    k.box(TW, 10.6, TW, stone, { x: TX, y: 0.7, z: TZ });
-    for (const y of [3.8, 7.4, 9.2]) k.box(TW + 0.12, 0.14, TW + 0.12, trim, { x: TX, y, z: TZ });
-    k.box(TW + 0.2, 0.22, TW + 0.2, trim, { x: TX, y: 11.2, z: TZ });
+    k.box(TW, 9.8, TW, stone, { x: TX, y: 0.7, z: TZ });
+    for (const y of [3.8, 7.4, 8.6]) k.box(TW + 0.12, 0.14, TW + 0.12, trim, { x: TX, y, z: TZ });
+    k.box(TW + 0.2, 0.22, TW + 0.2, trim, { x: TX, y: 10.4, z: TZ });
     // Belfry: dark core, corner piers, sill and cornice.
-    k.box(2.0, 2.6, 2.0, dark, { x: TX, y: 11.4, z: TZ });
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box(0.45, 2.6, 0.45, stone, { x: TX + sx * (R - 0.225), y: 11.4, z: TZ + sz * (R - 0.225) });
-    k.box(TW + 0.3, 0.3, TW + 0.3, trim, { x: TX, y: 14.0, z: TZ });
-    k.box(TW + 0.1, 0.12, TW + 0.1, stone, { x: TX, y: 14.3, z: TZ });
-    k.pyramid(TW + 0.35, TW + 0.35, 4.6, C.slate, { x: TX, y: 14.42, z: TZ });
-    k.cyl(0.04, 0.06, 0.55, C.granite, { x: TX, y: 18.9, z: TZ, seg: 6 });
-    const pk = k.sphere(0.17, pumpkin, { x: TX, y: 19.55, z: TZ, seg: 10 });
+    k.box(2.0, 2.6, 2.0, dark, { x: TX, y: 10.6, z: TZ });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box(0.45, 2.6, 0.45, stone, { x: TX + sx * (R - 0.225), y: 10.6, z: TZ + sz * (R - 0.225) });
+    k.box(TW + 0.3, 0.3, TW + 0.3, trim, { x: TX, y: 13.2, z: TZ });
+    k.box(TW + 0.1, 0.12, TW + 0.1, stone, { x: TX, y: 13.5, z: TZ });
+    k.pyramid(TW + 0.35, TW + 0.35, 4.6, C.slate, { x: TX, y: 13.62, z: TZ });
+    k.cyl(0.04, 0.06, 0.55, C.granite, { x: TX, y: 18.1, z: TZ, seg: 6 });
+    const pk = k.sphere(0.17, pumpkin, { x: TX, y: 18.75, z: TZ, seg: 10 });
     pk.scale.y = 0.78;
-    k.cyl(0.02, 0.03, 0.1, C.treeDark, { x: TX, y: 19.65, z: TZ, seg: 5 });
+    k.cyl(0.02, 0.03, 0.1, C.treeDark, { x: TX, y: 18.85, z: TZ, seg: 5 });
     // Entry door at the base (east side, toward the quad).
     k.box(0.9, 1.5, 0.06, dark, { x: TX, y: 0.7, z: TZ - R - 0.02 });
 
@@ -162,23 +162,23 @@ export default {
       // Slit windows up the shaft.
       for (const y of [2.0, 5.2, 8.0]) k.box(0.22, 0.75, 0.06, dark, { ...o, y, z: R + 0.01 });
       // Clock face.
-      k.cyl(0.8, 0.8, 0.05, C.granite, { ...o, y: 10.2, z: R, rx: PI / 2, seg: 24 });
-      k.cyl(0.72, 0.72, 0.05, C.cream, { ...o, y: 10.2, z: R + 0.03, rx: PI / 2, seg: 24 });
+      k.cyl(0.8, 0.8, 0.05, C.granite, { ...o, y: 9.5, z: R, rx: PI / 2, seg: 24 });
+      k.cyl(0.72, 0.72, 0.05, C.cream, { ...o, y: 9.5, z: R + 0.03, rx: PI / 2, seg: 24 });
       for (let h = 0; h < 12; h++) {
         const a = h * PI / 6, l = h % 3 ? 0.08 : 0.15;
-        k.box(0.04, l, 0.02, C.black, { ...o, x: Math.sin(a) * (0.62 - l / 2), y: 10.2 + Math.cos(a) * (0.62 - l / 2) - l / 2, z: R + 0.09, rz: -a });
+        k.box(0.04, l, 0.02, C.black, { ...o, x: Math.sin(a) * (0.62 - l / 2), y: 9.5 + Math.cos(a) * (0.62 - l / 2) - l / 2, z: R + 0.09, rz: -a });
       }
-      const hub = k.sub({ ...o, y: 10.2, z: R + 0.1 });
+      const hub = k.sub({ ...o, y: 9.5, z: R + 0.1 });
       const hr = k.box(0.07, 0.36, 0.02, C.black, { parent: hub });
       const mn = k.box(0.05, 0.56, 0.02, C.black, { parent: hub, z: 0.02 });
       hands.push([hr, mn]);
       // Belfry: three arched openings per side, a bell in each.
-      for (const u of [-0.355, 0.355]) k.box(0.22, 1.7, 0.4, stone, { ...o, x: u, y: 11.6, z: R - 0.2 });
-      k.box(TW, 0.2, 0.4, trim, { ...o, y: 11.4, z: R - 0.2 });
-      k.box(TW, 0.7, 0.4, stone, { ...o, y: 13.3, z: R - 0.2 });
+      for (const u of [-0.355, 0.355]) k.box(0.22, 1.7, 0.4, stone, { ...o, x: u, y: 10.8, z: R - 0.2 });
+      k.box(TW, 0.2, 0.4, trim, { ...o, y: 10.6, z: R - 0.2 });
+      k.box(TW, 0.7, 0.4, stone, { ...o, y: 12.5, z: R - 0.2 });
       for (const u of [-0.71, 0, 0.71]) {
-        k.place(new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.04, 10, 1, false, -PI / 2, PI).rotateX(-PI / 2), k.mat(dark)), { ...o, x: u, y: 13.3, z: R + 0.01 });
-        const b = k.sub({ ...o, x: u, y: 12.95, z: 1.15 });
+        k.place(new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.04, 10, 1, false, -PI / 2, PI).rotateX(-PI / 2), k.mat(dark)), { ...o, x: u, y: 12.5, z: R + 0.01 });
+        const b = k.sub({ ...o, x: u, y: 12.15, z: 1.15 });
         k.cyl(0.07, 0.15, 0.24, bronze, { parent: b, y: -0.3, seg: 10 });
         k.sphere(0.07, bronze, { parent: b, y: -0.06, seg: 8 });
         bells.push(b);
@@ -187,8 +187,6 @@ export default {
     // Low connector between library and tower.
     k.box(1.4, 4.4, 2.4, stone, { x: 3.0, z: -0.3 });
     k.roof(1.4, 2.6, 1.0, C.slate, { x: 3.0, y: 4.4, z: -0.3 });
-    // Stone retaining wall where the tower meets the slope.
-    k.box(4.5, 0.9, 0.35, C.stone, { x: TX + 3.3, y: -0.5, z: 2.6, ry: -0.25 });
 
     // ---------- Uris overlook: curved terrace built into the slope ----------
     const OX = LX, OZ = LZ + LD / 2, OR = 4.0;
@@ -246,7 +244,7 @@ export default {
       bells.forEach((b, i) => { b.rotation.x = 0.06 * Math.sin(t * 2 + i); });
       birds.forEach(([g, wl, wr], i) => {
         const a = t * 0.35 + i * 0.5, r = 4.2 + i * 0.4;
-        g.position.set(TX + Math.cos(a) * r, 15.5 + i * 0.5 + Math.sin(t + i) * 0.2, TZ + Math.sin(a) * r);
+        g.position.set(TX + Math.cos(a) * r, 14.6 + i * 0.5 + Math.sin(t + i) * 0.2, TZ + Math.sin(a) * r);
         g.rotation.y = -a;
         const f = Math.sin(t * 7 + i * 2) * 0.5;
         wl.rotation.z = f; wr.rotation.z = -f;
